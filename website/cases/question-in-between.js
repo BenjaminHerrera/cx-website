@@ -13,6 +13,6 @@ addCase({
   ],
   result: 'The workflow continues with a clear rule for blank dates. The workers can now test that the parser returns null.',
   commands: ['cx workflows list --json', 'cx workflows answer ID --text "Empty input returns null" --authorize'],
-  tips: ['An answer cannot approve sensitive files or raise a limit. The Discord card tells you when you need your computer.', 'Keep passwords and tokens out of your answer. CX refuses text that looks like either one.'],
+  tips: ['A text answer cannot approve sensitive files or raise a limit. For files, the question has its own button.', 'Keep passwords and tokens out of your answer. CX refuses text that looks like either one.'],
   links: [['WORKFLOWS.md#answer-a-question', 'Answer a Question'], ['DISCORD.md#follow-issue-workflows', 'Follow Issue Workflows']],
 });

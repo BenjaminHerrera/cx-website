@@ -1,4 +1,4 @@
-// Sample data and texts for the demos. Every command exists in CX 2.7.0.
+// Sample data and texts for the demos. Every command exists in CX 2.7.1.
 const DOCS = 'https://github.com/BenjaminHerrera/CX/blob/main/docs/';
 
 const CONVERSATIONS = [
