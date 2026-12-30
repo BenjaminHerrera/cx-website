@@ -1,0 +1,20 @@
+addCase({
+  slug: 'power-cut', title: 'Check your queue after a power cut', area: 'Automation', minutes: 3,
+  situation: 'A power cut interrupts a batch of three fixes for my-app. When the power comes back, you want to know which issues can still go ahead.',
+  steps: [
+    {title: 'Set up the bot before the outage', text: 'Your computer uses systemd. Enable the Discord bot at boot. The second command lets it run even while you are signed out.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx discord enable'], ['cmd', 'loginctl enable-linger']]},
+    {title: 'Put three fixes in one queue', text: 'The assistant hands the queue to a supervisor on your computer. Two fixes start together. Later, #41 reaches its time limit.', screen: 'terminal', bar: 'my-app',
+      lines: [['me', 'Do #40, #41 and #42 without my input.'], ['ai', 'I started a supervised queue. #40 fixes the invoice total and #41 fixes the date format. #42, the print layout, is next.']]},
+    {title: 'The computer boots again', text: 'The power cut stops the batch. When the computer boots, the enabled bot starts. The bot starts the supervisor again, and the supervisor looks at your queue. Its reply tells you that the bot is back.', screen: 'discord', bar: 'my-app',
+      lines: [['you', '/status'], ['bot', 'personal · 5-hour limit 65% left']]},
+    {title: 'Check which fixes are moving', text: 'Run this on your computer. Here the supervisor is running. It automatically restarts the interrupted batch because #40 and #42 can proceed.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', '#40  Invoice total   Running'], ['out', '#41  Date format     Paused at time limit'], ['out', '#42  Print layout    Running']]},
+    {title: 'Watch for the finished fixes', text: 'Discord reports each finished issue in the channel for your session. The batch restart leaves #41 paused.', screen: 'discord', bar: 'my-app',
+      lines: [['bot', '#40 Invoice total finished.'], ['bot', '#42 Print layout finished.']]},
+  ],
+  result: 'The invoice total and print layout are fixed. You can see why the date format still needs attention.',
+  commands: ['cx discord enable', 'loginctl enable-linger', 'cx workflows supervision-status'],
+  tips: ['CX only recovers an interrupted issue if it can prove recovery is safe. It sends uncertain cases to you.', 'If the bot is offline, you can still read notices in cx workflows supervision-status.'],
+  links: [['WORKFLOWS.md#keep-a-queue-moving', 'Keep a Queue Moving'], ['DISCORD.md#start-the-bot-with-your-computer', 'Start the Bot with Your Computer']],
+});

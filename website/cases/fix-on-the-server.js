@@ -1,0 +1,20 @@
+addCase({
+  slug: 'fix-on-the-server', title: 'Turn off debug logging on a server', area: 'Servers', minutes: 5,
+  situation: 'A test left debug logging on for my-app. You want to set the log level back to info on my-server. Sign-in needs a second factor.',
+  steps: [
+    {title: 'Connect to my-server', text: 'Start CX with your local project. The server shell starts in /remote/projects/app. Add --ssh-mount so the assistant can browse the server files.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx ~/projects/my-app --ssh my-server --remote-dir /remote/projects/app --ssh-mount']]},
+    {title: 'Sign in yourself', text: 'Enter your second factor only on the green SSH screen. Keep it out of the chat. If Sessions opens at the server prompt, press n for a new conversation.', screen: 'terminal', bar: 'SSH · my-server',
+      lines: [['out', 'Verification code:'], ['out', 'user@my-server:/remote/projects/app$']]},
+    {title: 'Ask for one change', text: 'The assistant runs on your computer. It can use the same server shell you just signed in to.', screen: 'terminal', bar: 'Assistant · my-app',
+      lines: [['me', 'On my-server, change only the log level in app.conf to info. Read the file back to check it.'], ['ai', 'I’ll check the server copy of app.conf first.']]},
+    {title: 'Find the debug setting', text: 'The assistant sees the server folder under /workspace/remote. This view is read-only. The file still says debug.', screen: 'files',
+      lines: [['dir', '/workspace/remote/', '/remote/projects/app on my-server'], ['file', 'app.conf', 'LOG_LEVEL=debug']]},
+    {title: 'Change the file and check it', text: 'The assistant makes the edit in the connected server shell. It reads the setting back from the same directory.', screen: 'terminal', bar: 'Assistant · my-app',
+      lines: [['cmd', 'pwd'], ['out', '/remote/projects/app'], ['cmd', "sed -i 's/^LOG_LEVEL=debug$/LOG_LEVEL=info/' app.conf"], ['cmd', "grep '^LOG_LEVEL=' app.conf"], ['out', 'LOG_LEVEL=info']]},
+  ],
+  result: 'The server copy of app.conf now says LOG_LEVEL=info. You signed in once and kept the second factor out of the conversation.',
+  commands: ['cx ~/projects/my-app --ssh my-server --remote-dir /remote/projects/app --ssh-mount'],
+  tips: ['For --ssh-mount you need SSHFS and FUSE on your computer and SFTP on the server.', 'The assistant can change files through the shell with your server permissions, even when the mount is read-only.', 'If the connection drops during an edit, check the file before trying again. Reconnecting starts a new shell.'],
+  links: [['SSH.md', 'SSH and Remote Files']],
+});

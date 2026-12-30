@@ -1,0 +1,20 @@
+addCase({
+  slug: 'issue-from-the-sofa', title: 'Hand over an issue from the sofa', area: 'Phone', minutes: 5,
+  situation: 'You are on the sofa with your phone. You spot a bug in my-app. The project is already set up in Discord with GitHub access.',
+  steps: [
+    {title: 'Check the issue number', text: 'Open the bug report on GitHub. Issue #42 says exactly what should happen when you clear a search.', screen: 'github',
+      lines: [['title', 'Clearing a search leaves the list empty #42'], ['state', 'Open'], ['comment', 'You', 'Search for “pear” and tap Clear. The search box empties, but the list stays blank. All 12 items should come back.']]},
+    {title: 'Send the number to CX', text: 'In the Discord conversation for my-app, type /workflow followed by the issue number. This starts work on the issue.', screen: 'discord', bar: 'my-app',
+      lines: [['you', '/workflow 42']]},
+    {title: 'Read the plan on GitHub', text: 'CX reads the report and posts a plan on the issue. You can check that the test covers all 12 items.', screen: 'github',
+      lines: [['title', 'Clearing a search leaves the list empty #42'], ['state', 'Open'], ['comment', 'CX plan', 'I’ll reset the filter when you tap Clear. I’ll add a test that searches for “pear”, clears the search and checks that all 12 items return.']]},
+    {title: 'Follow the issue in Discord', text: 'Open 🔒-workflows and find the card for #42. CX has opened a pull request and is waiting for checks to finish.', screen: 'discord', bar: '🔒-workflows',
+      lines: [['bot', 'my-app · Issue #42\nState: waiting for checks\nPull request: #43\nTime: 6 min', ['Pause', 'Cancel']]]},
+    {title: 'Tap the final notification', text: 'The checks and final review pass. Discord takes you back to the conversation where you sent the command.', screen: 'discord', bar: 'my-app',
+      lines: [['you', '/workflow 42'], ['bot', 'Issue #42 closed. Pull request #43 merged. Clearing a search now shows all 12 items.']]},
+  ],
+  result: 'The fix and its test are in my-app. You got the result on your phone without having to watch the card.',
+  commands: ['/workflow 42'],
+  tips: ['CX creates 🔒-workflows when you start your first workflow.', 'Use Pause if you want to continue later. Cancel is final and leaves the files, commits and pull request in place.'],
+  links: [['DISCORD.md#follow-issue-workflows', 'Follow Issue Workflows'], ['WORKFLOWS.md#how-it-works', 'How It Works']],
+});

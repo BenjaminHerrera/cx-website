@@ -1,0 +1,22 @@
+addCase({
+  slug: 'plan-first', title: 'Check the plan before work starts', area: 'Issues', minutes: 5,
+  situation: 'You want a CSV of the orders on your screen. Before CX works on issue #42, you want to see which orders it plans to include.',
+  steps: [
+    {title: 'Ask for a preview', text: 'Run this from the top of your project. A dry run posts the plan on the issue, then pauses before anyone writes code.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows issue 42 --dry-run --authorize']]},
+    {title: 'Spot the extra orders', text: 'You have filtered the list to show two unpaid orders. The plan includes all 50 because the issue says nothing about filters.', screen: 'github',
+      lines: [['title', '#42 Export orders to CSV'], ['comment', 'You', 'Add a CSV download to Orders. Check that the file has one row per order.'], ['comment', 'CX · Plan', 'Export all orders, even when a filter is active. Test with npm test.']]},
+    {title: 'Edit the issue', text: 'Save a specific example in the issue description so the next plan has a clear test.', screen: 'github',
+      lines: [['title', '#42 Export orders to CSV'], ['comment', 'You · edited', 'Export only orders that match the filter. With 2 unpaid orders out of 50, select Unpaid. The CSV should contain just those 2 orders.']]},
+    {title: 'Cancel the paused workflow', text: 'Find the paused run for #42. Copy its full ID into the cancel command in place of the example below.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows list --json'], ['dim', 'Look for the full ID of the paused workflow for #42.'], ['cmd', 'cx workflows cancel 1a2b3c4d-06ea-4b37-9a90-81c942ba3201']]},
+    {title: 'Start again with the corrected issue', text: 'Once the old run is cancelled, start a fresh one. Leave out --dry-run so CX can go ahead after posting the new plan.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows issue 42 --restart --authorize']]},
+    {title: 'Check the new plan', text: 'The new comment on #42 spells out how CX will test the filter.', screen: 'github',
+      lines: [['title', '#42 Export orders to CSV'], ['comment', 'CX · Plan', 'Apply the active filter to the CSV export. Add a test with 2 unpaid and 48 paid orders. Check that only the 2 unpaid orders appear. Run npm test.']]},
+  ],
+  result: 'CX starts work on the filtered export. You caught the missing requirement before any code changed.',
+  commands: ['cx workflows issue 42 --dry-run --authorize', 'cx workflows list --json', 'cx workflows cancel ID', 'cx workflows issue 42 --restart --authorize'],
+  tips: ['Anyone who can read the issue can see the plan. Keep secrets out of the issue and test commands.', 'If you accept the original plan unchanged, use cx workflows resume ID with the full workflow ID.'],
+  links: [['WORKFLOWS.md#start-one-issue', 'Start one issue'], ['WORKFLOWS.md#start-over-or-take-over', 'Start over']],
+});

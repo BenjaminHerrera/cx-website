@@ -1,0 +1,22 @@
+addCase({
+  slug: 'leave-the-desk', title: 'Leave your desk in the middle of the work', area: 'Phone', minutes: 3,
+  situation: 'The cart shows a delivery fee even when it is empty. You have to leave your desk, but you can finish the fix on your phone.',
+  steps: [
+    {title: 'Leave the terminal open', text: 'Open your saved conversation in Sessions. Ask Codex to check the cart before you go.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['me', 'Why does an empty cart show $5?'], ['ai', 'In cart.js, the total always includes a $5 delivery fee.']]},
+    {title: 'Write in the conversation channel', text: 'Open Discord on your phone. Send a message in the channel for this conversation. You can still type at your desk for now.', screen: 'discord', bar: 'empty-cart',
+      lines: [['you', 'What should the total be for one $12 item?'], ['bot', 'Joined', ['Take over']], ['bot', '$17, including the $5 delivery fee.']]},
+    {title: 'Check the switch card', text: 'Read the card for any local workflows that would stop. When you are ready to use just your phone, tap Take over.', screen: 'discord', bar: 'empty-cart',
+      lines: [['bot', 'Joined. Taking over will stop local background tasks and watches. Unsent terminal drafts will be lost.', ['Take over']]]},
+    {title: 'The terminal shows PHONE', text: 'The conversation is now on your phone. Leave this screen open so you can come back to it.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['out', 'PHONE']]},
+    {title: 'Finish the fix on your phone', text: 'Ask for the change in the same channel. Wait for the reply to finish.', screen: 'discord', bar: 'empty-cart',
+      lines: [['you', 'Skip the fee for an empty cart. Test both totals.'], ['bot', 'I updated cart.js. Both tests pass. An empty cart costs $0 and one $12 item costs $17 with delivery.']]},
+    {title: 'Press Enter back at your desk', text: 'In the original terminal, press Enter on the PHONE screen. Pick up the same conversation where you left off.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['out', 'PHONE'], ['dim', 'Enter'], ['me', 'Where did you put those two tests?'], ['ai', 'Both are in cart.test.js.']]},
+  ],
+  result: 'The empty cart shows $0. You can review both tests at your desk without explaining the fix again.',
+  commands: ['cx discord setup', 'cx discord start', 'cx discord add ~/projects/my-app'],
+  tips: ['Save any unsent terminal draft before you tap Take over. The switch discards it.', 'Taking over stops local background tasks and watches. Use /status in Discord to check what is running first.'],
+  links: [['DISCORD.md#switch-between-phone-and-computer', 'Switch between Phone and Computer']],
+});

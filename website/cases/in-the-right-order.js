@@ -1,0 +1,20 @@
+addCase({
+  slug: 'in-the-right-order', title: 'Issues that build on each other', area: 'Issues', minutes: 3,
+  situation: 'You want to sort tasks by due date in my-app. Tasks have no due dates yet, and you want to review the change before merging it.',
+  steps: [
+    {title: 'Start with the missing field', text: 'In issue #40, describe how to save a due date. Include a task without a date so the change covers existing tasks too.', screen: 'github',
+      lines: [['title', '#40 Add a due date to tasks'], ['comment', 'Description', 'Let me set a due date when I edit a task. A task like “Buy milk” can still have no date.']]},
+    {title: 'Write the dependency in issue #41', text: 'Put “Depends on #40” in the issue description. CX must merge the change for #40 first so the sort has a date to read.', screen: 'github',
+      lines: [['title', '#41 Sort tasks by due date'], ['comment', 'Description', 'Depends on #40. Show the earliest dates first. Put tasks without dates at the end.']]},
+    {title: 'Start both issues as a batch', text: 'Run this in my-app. CX posts the order on both issues. Use --no-merge to leave merging to you. Keep the terminal open until the batch ends.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows issues 40 41 --no-merge --authorize']]},
+    {title: 'Check the pull request for #40', text: 'The review is complete and the tests pass. With --no-merge, CX finishes work on #40 and leaves the pull request open for you.', screen: 'github',
+      lines: [['title', '#42 Add a due date to tasks'], ['state', 'Open'], ['comment', 'Description', 'Refs #40'], ['check', 'Task tests passed', 'ok']]},
+    {title: 'See why CX skipped #41', text: 'Each issue starts from the latest default branch. The due date field is still only in the pull request, so CX marks #41 as skipped.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['out', '#40  Add a due date to tasks  ·  PR #42 open'], ['out', '#41  Sort tasks by due date  ·  skipped']]},
+  ],
+  result: 'You have one pull request to review. CX skipped the sorting change because #40 ended without a merge.',
+  commands: ['cx workflows issues 40 41 --no-merge --authorize'],
+  tips: ['The --no-merge option applies to every issue in the batch.', 'If you leave #40 out of the batch, CX asks you about it.', 'An issue that needs recovery stops a one-at-a-time batch. Independent issues can still run after an issue ends without a merge.'],
+  links: [['WORKFLOWS.md#run-several-issues', 'Run several issues'], ['WORKFLOWS.md#what-you-authorize', 'What you authorize']],
+});

@@ -1,0 +1,20 @@
+addCase({
+  slug: 'line-goes-dead', title: 'The connection breaks in the middle', area: 'Servers', minutes: 3,
+  situation: 'You need to add one delivery to the stock log on my-server. If you add it twice, the count will be wrong.',
+  steps: [
+    {title: 'Find the delivery number', text: 'Open the delivery note on your computer. You can use its number later to check the server log.', screen: 'files',
+      lines: [['dir', '~/projects/my-app/', 'Local project'], ['file', 'delivery-1042.txt', '1042,blue mugs,24']]},
+    {title: 'Open the stock log on the server', text: 'Start CX and log in on the SSH screen. Ask the assistant to find the log before adding the row.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx ~/projects/my-app --ssh my-server --remote-dir /remote/projects/app'], ['me', 'On the server, go into stock and check deliveries.csv for delivery 1042.'], ['ai', 'I am in /remote/projects/app/stock. There is no entry for 1042.']]},
+    {title: 'The connection drops', text: 'SSH closes during the command. CX cannot tell whether it finished, so it marks the result as unknown. CX never repeats the command on its own.', screen: 'terminal', bar: 'Assistant',
+      lines: [['me', 'Append 1042,blue mugs,24 to deliveries.csv.'], ['ai', 'The connection closed. The result is unknown. Running the command again could count the same 24 mugs twice.']]},
+    {title: 'Log in again', text: 'Press Ctrl-] r to reconnect. Log in on the SSH screen. Wait for the server prompt, then press Ctrl-] c to return to the assistant.', screen: 'terminal', bar: 'SSH · my-server',
+      lines: [['dim', 'Ctrl-] r'], ['out', "user@my-server's password:"], ['out', 'user@my-server:/remote/projects/app$'], ['dim', 'Ctrl-] c']]},
+    {title: 'Check the server before trying again', text: 'The conversation continues in a fresh server shell. It starts in --remote-dir again. Your earlier directory changes, loaded modules and shell variables are gone.', screen: 'terminal', bar: 'Assistant',
+      lines: [['me', 'Check the current directory and look for 1042 in stock/deliveries.csv on the server. Leave the file as it is.'], ['ai', 'I am in /remote/projects/app. I found exactly one row for that delivery.'], ['out', '1042,blue mugs,24'], ['me', 'That matches the note. Skip the retry.']]},
+  ],
+  result: 'The server log lists delivery 1042 once, with all 24 mugs. You can leave the row in place.',
+  commands: ['cx ~/projects/my-app --ssh my-server --remote-dir /remote/projects/app'],
+  tips: ['Press Ctrl-], let go, then press r or c.', 'Enter passwords and verification codes only on the SSH screen. Keep them out of the chat.'],
+  links: [['SSH.md#let-the-assistant-use-the-server', 'Commands and reconnecting'], ['SSH.md#move-between-the-screens', 'SSH shortcuts']],
+});

@@ -1,0 +1,20 @@
+addCase({
+  slug: 'trust-a-repo', title: 'Should you open a stranger’s repository?', area: 'Teams', minutes: 3,
+  situation: 'Someone you don’t know shares a CSV viewer in your team chat. You want to try it with Claude Code, but you don’t know who wrote it.',
+  steps: [
+    {title: 'Keep the viewer in its own folder', text: 'Save the repository beside your usual project. Choose just the viewer folder when you open CX. Leave your team’s reports outside it.', screen: 'files',
+      lines: [['dir', '~/projects/csv-viewer/', 'The unfamiliar repository'], ['dir', '~/projects/my-app/', 'Your usual project'], ['file', '~/reports/sales.csv', 'Your team’s data']]},
+    {title: 'Check what you would share', text: 'With only csv-viewer selected, the container can reach the viewer’s files. Changes there affect the originals. Your other project and sales.csv stay outside the container.', screen: 'files',
+      lines: [['dir', '/workspace/main/', 'The contents of csv-viewer'], ['file', 'viewer.js', 'The viewer code'], ['dir', '/workspace/cx-external/', 'Empty, no extra files or folders shared'], ['dir', '/workspace/remote/', 'Empty, no server folder mounted']]},
+    {title: 'Read the first question', text: 'Start an interactive session in your terminal. Before Claude starts in this folder for the first time, CX asks whether you trust the project.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx --agent claude --account work ~/projects/csv-viewer'], ['out', 'Do you trust ~/projects/csv-viewer?']]},
+    {title: 'Say no while you’re unsure', text: 'A separate folder limits what you share. Claude still loads project settings and plugins that can run commands without asking. You don’t know the source, so answer no.', screen: 'terminal', bar: 'Your computer',
+      lines: [['out', 'Do you trust ~/projects/csv-viewer? no'], ['dim', 'Claude does not start.']]},
+    {title: 'Try again after checking the source', text: 'Your teammate says they only passed the link along. When you try again, CX asks again because it remembers only yes. You still can’t verify the source, so you decline.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx --agent claude --account work ~/projects/csv-viewer'], ['out', 'Do you trust ~/projects/csv-viewer? no']]},
+  ],
+  result: 'Claude never started in csv-viewer. You decide to leave the viewer closed until you know and trust its source.',
+  commands: ['cx --agent claude --account work ~/projects/csv-viewer'],
+  tips: ['Answer yes only if you created the project or trust its source.', 'Files and folders shared with --add-file or --add-dir are writable.', 'Codex, cx exec and sessions without a terminal skip the trust question. Use them only with projects and folders you trust.'],
+  links: [['WORKSPACES.md#trust-a-project', 'Trust a Project'], ['USAGE.md#start-a-session', 'Start a Session']],
+});

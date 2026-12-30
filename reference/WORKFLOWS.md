@@ -1,0 +1,754 @@
+# 🤖 Issue Workflows
+
+[Handbook home](README.md) · [Workflow Reference](WORKFLOWS-REFERENCE.md) · [Sessions](SESSIONS.md) · [GitHub token](ACCOUNTS.md#github-cli-access)
+
+Hand CX a GitHub issue and get back a reviewed, merged pull request:
+
+```bash
+cx workflows issue 42 --authorize
+```
+
+<a id="issue-workflows"></a>
+<a id="issue-workflows-preview"></a>
+<a id="how-it-works"></a>
+
+## 💡 How It Works
+
+1. A **coordinator** reads the issue, its comments and the Markdown files it
+   mentions. It posts a plan on the issue, or asks you if something is unclear.
+2. An **implementer** makes the change in a separate Git worktree. CX runs your
+   tests, pushes a branch and opens a draft pull request (PR).
+3. A **reviewer** with fresh context tests the change. CX posts the result on
+   the PR. Problems go back to a new implementer.
+4. When the required checks pass, a last review compares the change with every
+   requirement. Then CX merges the PR, closes the issue and cleans up.
+
+All of them use the CLI and account that you choose. CX never switches to
+another account. Your own checkout and your uncommitted changes are not touched.
+
+<a id="what-you-authorize"></a>
+
+## 🔒 What You Authorize
+
+Every start needs `--authorize`. It allows CX to do this on GitHub with your
+token:
+
+| Step | What CX does |
+|---|---|
+| Plan | Posts a comment on the issue with the plan, the test commands and the settings |
+| Branch | Pushes `cx-workflow/42-short-title`, never by force |
+| Pull request | Opens a draft and adds one comment per review |
+| Merge | Marks the PR ready and merges it with a merge commit |
+| Issue | Closes it |
+
+To allow less, add one of these options:
+
+| Option | CX stops |
+|---|---|
+| `--dry-run` | After it posted the plan |
+| `--stop-at draft-pr` | After it opened the PR. No reviewer checks it |
+| `--no-merge` | After the review and passing checks. The PR stays open for you to merge |
+| `--stop-at merge` | After the merge. The issue stays open |
+
+CX does not bypass branch rules, delete branches on GitHub or repeat a GitHub
+write whose result is unknown. Workers are told not to make releases, change
+versions, deploy or change repository settings.
+
+- **The plan is as public as the issue.** Keep secrets out of issues, settings
+  and test commands.
+- **Comments become part of the plan.** If other people can comment on the
+  issue, read it first or use `--dry-run`.
+- **Workers can read your GitHub token.** Grant only
+  [what they need](#github-token-permissions).
+
+<a id="before-you-start"></a>
+
+## 🔑 Before You Start
+
+Set up your computer once. The first line names a private file with your
+[GitHub token](ACCOUNTS.md#github-cli-access). The second sets the account for
+commands that cannot ask:
+
+```bash
+export CX_GH_TOKEN_FILE="$HOME/.config/cx/github-token"   # add to ~/.bashrc as well
+cx accounts default --agent codex --account personal
+```
+
+Then check each repository, in its top directory:
+
+```bash
+git config user.name "Your Name"             # without --global
+git config user.email "you@example.com"
+git remote get-url origin                    # check the GitHub owner and repository
+```
+
+Workers do not see your global Git settings or your SSH keys. Set your
+name in the repository. You can clone from github.com over HTTPS or SSH.
+CX fetches and pushes over HTTPS without changing `origin`.
+
+**Claude needs permission to run commands.** Codex does not. Add this to
+`~/.local/share/cx/data/profiles/claude/NAME/home/settings.json` (portable:
+`data/profiles/...` in the bundle):
+
+```json
+{"permissions": {"allow": ["Bash"]}}
+```
+
+If a blocked workflow reports that Claude could not run commands, Claude
+was refused Bash access during planning, review or final acceptance. The
+message keeps CX's reason for stopping and omits worker text that could
+repeat a command or private path. If a reviewer or coordinator asked a
+question saved in `decisions`, read it in `cx-workflow status ID`.
+You can allow Bash in the Claude account settings above or add the specific
+test with `--check` when starting the workflow. CX leaves the account
+permissions unchanged.
+
+<a id="github-token-permissions"></a>
+
+### GitHub Token Permissions
+
+A classic token with the `repo` scope covers everything, but it opens all your
+repositories. A fine-grained token for one repository needs:
+
+| Permission | Access |
+|---|---|
+| Contents, Issues, Pull requests | Read and write |
+| Actions, Commit statuses | Read |
+| Administration | Read, if the default branch is protected |
+
+A fine-grained token works for private repositories on GitHub Free with
+Actions jobs and commit statuses. To read third-party check runs, use a
+classic token with the `repo` scope. For a [project board](#keep-a-queue-moving), a classic
+token also needs the scope `project`. A fine-grained token works only for boards of an
+organization, with *Projects: Read and write*. The [full list](WORKFLOWS-REFERENCE.md#token-permissions)
+shows what each step uses.
+
+### Private Repositories on GitHub Free
+
+If GitHub says your plan lacks rulesets or classic branch protection, CX
+records that in the issue plan. If drafts are unavailable, CX opens an
+ordinary PR with a work-in-progress notice. CX removes the notice after
+review and checks pass, before merging or handing the PR back with
+`--no-merge`. `--stop-at draft-pr` stops after creation and keeps the notice.
+**Anyone with merge access can merge it manually** unless
+GitHub enforces restrictions. CX applies its checks to its own merges.
+
+### Branch Rules
+
+- **Check the plan before starting.** When GitHub names no required checks,
+  CX looks for pull request jobs targeting the default branch at the base
+  commit. It waits even for jobs that appear late. Use `--dry-run` to see
+  uncertain names and `--owner '{"requiredChecks":["Build","External CI"]}'`
+  to supply a replacement list. GitHub's own requirements always apply.
+- **Every Actions run that starts on the PR's latest commit has to succeed**,
+  including optional ones. CX treats a skipped run as never started only
+  when every job in it was skipped and listed as conditional. GitHub-required
+  jobs always have to pass. CX checks again after marking a draft ready.
+- **Allow merge commits.** CX uses no other merge method for issues.
+- **Required approvals** have to come from another person. CX waits for them.
+- **Merge queues are not supported.** CX stops before merging. Use `--no-merge`
+  and merge through the queue yourself.
+
+<a id="check-environment"></a>
+
+### Local Tests
+
+CX checks your test results before each review. It uses `scripts/offline-checks.sh all`
+if that script exists, otherwise plain test commands from your required CI jobs,
+such as `run: npm test`. To add one, use `--check 'unit=npm test'`. If CX has no
+test, it does not start.
+
+The tests run in a new worktree. Files that Git ignores, such as `node_modules`,
+are missing at first. Tokens and other variables of your shell are not passed
+on. See [Check Environment](WORKFLOWS-REFERENCE.md#check-environment).
+
+When a comment arrives or CI finishes on the same commit, CX can reuse
+individual passing tests from this workflow. Status and the issue report
+show which results CX reused and when they first passed. The event journal
+records each reuse. Required GitHub checks and final review still apply.
+
+To run all the tests again, pause the workflow and wait for `paused`. Run
+`cx workflows resume ID --fresh-checks` on your computer or
+`cx-workflow resume ID --fresh-checks` inside CX. This clears the saved passes
+for the next local check step. Use it after changing installed dependencies
+or other inputs outside Git. If the workflow was paused in the middle of a
+step, [recover it](#explicit-recovery-and-storage) first.
+
+For a stopped batch, you can clear the passes of one issue paused after a
+brief revision or at its run limit. Use its workflow ID first, then the batch ID.
+
+```bash
+cx workflows resume WORKFLOW_ID --fresh-checks
+cx workflows issues --resume BATCH_ID --authorize --background
+```
+
+The first command leaves the issue paused. Only the batch scheduler starts
+work again. For a blocked issue, [revise the brief](#answer-a-question) first.
+For an interrupted issue, inspect `cx workflows status WORKFLOW_ID` and follow
+its [recovery instructions](#recover-an-interrupted-issue).
+
+After each implementation step, CX runs all tests again, even if the
+implementer made no commit.
+
+If a test fails, open **Workflow details** in Sessions or run
+`cx workflows status ID`. Look under `lastFailures` for the commit, the last
+lines and the path to a private log. A successful retry leaves that failure
+visible. The worker and reviewer get the same short excerpt. Keep it off GitHub.
+The private log holds up to 256 KiB of output. Each PR review still includes
+findings and test evidence. CX replaces repeated diagnostic lines and log paths
+with a reminder to consult the private output.
+
+To guide the next assignment, comment on the issue or PR, submit a review or
+leave an inline comment. CX passes along feedback from GitHub owners, members
+and collaborators. An edit counts as new feedback. Comments cannot change
+the plan, approve sensitive files or skip checks. Use `cx workflows revise`
+to authorize a change to the brief.
+
+<a id="start-from-a-github-issue"></a>
+<a id="start-one-issue"></a>
+
+## 🚀 Start One Issue
+
+The issue should say what to change and how to test that it works. It has to be
+open.
+
+**From your terminal,** in the top directory of the repository:
+
+```bash
+cx workflows issue 42 --authorize
+cx workflows issue 42 --project ~/app --cli claude --account work --authorize
+```
+
+The command returns after the start. The work continues in its own container, so
+you can close the terminal.
+
+**To see the plan first,** add `--dry-run`. If you agree with the plan, continue
+with `cx workflows resume ID`.
+
+**From a conversation** in a CX session that has your GitHub token, ask:
+
+> Implement #42, use `cx-workflow`.
+
+You can add "don't merge", "stop at a draft PR", "don't close the issue" or
+"show me the plan first". The workflow uses the CLI and account of that
+conversation.
+
+- **Background work continues in its own container.** You can switch between
+  the phone and computer or close CX after startup. The service keeps the
+  project, account, environment, mounts and limits. It skips temporary session
+  copies and question plugins. The shared SSH shell and remote mount last
+  only while the original bridge and service stay up. After a reboot, use
+  [recovery](#stop-and-continue). The service restarts without SSH.
+- **Some sessions get the result as a message.** Claude needs a launch option
+  for this. See
+  [Delivery to a Conversation](WORKFLOWS-REFERENCE.md#parent-delivery).
+  Otherwise look for `[notice]` in Sessions.
+
+<a id="plan-multiple-issues"></a>
+<a id="run-several-issues"></a>
+
+## 🤖 Run Several Issues
+
+```bash
+cx workflows issues 40 41 42 --authorize --background                      # one by one
+cx workflows issues 40 41 42 --parallel --max 2 --authorize --background   # in parallel
+```
+
+This is a batch: up to 100 issues of one repository, by default one after another.
+Each issue starts from the latest default branch and gets its own PR. CX first
+posts the order on every issue.
+
+- `--background` prints the batch ID and a log file, then returns. Without it,
+  the terminal has to stay open.
+- Options such as `--no-merge` apply to every issue. With `--dry-run`, CX only
+  posts the order. To start, run the command again without it.
+- If an issue ends without a merge, CX continues with those that do not depend
+  on it. If one needs recovery, the batch stops there.
+- In a conversation, ask: *"Implement #40, #41 and #42 with `cx-workflow`."*
+  Such a batch runs inside your session and ends with it. Start long batches
+  from your terminal.
+
+<a id="parallel-dispatch"></a>
+
+### Work in Parallel
+
+With `--parallel`, CX works on independent issues at the same time:
+
+| Option | Effect |
+|---|---|
+| `--max N` | At most `N` at once, 1 to 20. The default is 2 |
+| `--budget TOKENS` | Start no further issue after this many tokens. Running issues continue |
+| `--ignore-overlap` | Do not wait for issues that likely change the same files |
+| `--exclusive N,N` | Never run these issues at the same time, for example two with load tests |
+
+If one issue needs recovery, CX holds back only those that wait for it. All
+issues of a batch share one container with 4 CPUs and 8 GB of memory. Set
+`CX_CPUS` and `CX_MEMORY` before the start to change that.
+
+### Dependencies and Overlapping Files
+
+- **Dependencies.** Write `Depends on #40` or `Blocked by #40` in the issue, add
+  `- [ ] #40` to a task list, or use GitHub's "blocked by" relation. CX merges
+  #40 first. If #40 is not merged, the dependent issue is `skipped`. If the
+  other issue is not part of the batch, CX asks you.
+- **Overlapping files.** With `--parallel`, issues that name the same file run
+  one after another. This is an estimate from the text, so name the files in
+  your issues. The comment on each issue shows the result.
+- **Merging.** CX merges one PR at a time. When the default branch moves, CX
+  merges it into the open PRs, then tests and reviews them again.
+
+<a id="keep-a-queue-moving"></a>
+
+### Keep a Queue Moving
+
+Tell the assistant in any CX session what should be done:
+
+> Work on the board https://github.com/users/me/projects/4 automatically, without my input.
+
+> Do #40, #41 and #42 without my input.
+
+The assistant hands the queue to a supervisor on your computer and ends its turn. The queue
+goes on while no conversation is open, and you do not have to answer ordinary questions. You
+can also start it yourself:
+
+```bash
+cx workflows supervise --board https://github.com/users/me/projects/4 --decide --authorize
+cx workflows supervise 40 41 42 43 --max-active 2 --policy ~/queue.toml --authorize
+cx workflows supervise BATCH_ID --authorize          # look after a batch that runs already
+cx workflows supervision-status                      # what moves, what waits, and who was told
+cx workflows supervise QUEUE --add 45,46             # more issues
+cx workflows supervise QUEUE --stop                  # only stop the supervision
+```
+
+**A board.** CX takes the open issues of this repository in the order of the board. It leaves
+alone what looks parked or taken: columns such as *Backlog*, *On hold*, *Blocked*, *In
+Progress* and *Done*. The start names the columns that it takes and the cards that it leaves.
+`--board-status "Todo,In Progress"` chooses the columns yourself, for example to go on with
+cards of an earlier script.
+
+New cards join within five minutes, or within half an hour if everything was done. CX moves
+its cards to the columns that your board has, such as *In Progress*, *In Review*, *Blocked*
+and *Done*. With `-- --no-merge`, a card stays in review until you merge. You can move cards too: put a waiting card into *Backlog*, and CX leaves it until
+you take it out again. The GitHub token needs [access to projects](#github-token-permissions).
+
+**Who decides.** With `--decide`, and always when a session starts the queue without
+`--ask-owner`, an assistant answers the questions. It is a new conversation that can only
+read your project, with the account of the queue. A session that starts a queue also tells you
+so in Discord, with everything that it approved in advance. With Claude, also
+[let it run commands](#before-you-start) once. Otherwise tests that only an issue asks for become
+questions for you.
+
+| It sees | It does |
+|---|---|
+| A question that one of your rules covers | Gives your answer once, then checks that the work goes on |
+| Another question | An assistant decides, or you do in Discord with the **Answer** button. The other issues go on |
+| The usage limit of your account | Starts nothing new, and tries again after 30 minutes, an hour and then every two hours |
+| An interrupted issue | Recovers it, if CX can prove that this is safe, and only once until the issue has finished new work. If an assistant decides, this includes a worker that has ended without a proven result: its commits and files stay, and the review looks at them. An expired login or anything uncertain goes to you with the reason and the command |
+| A batch that ended although issues can go on, for example with the computer | Starts it again. Issues at their time limit stay paused |
+| Nothing moves any more | Names every reason in one message. The first reminder comes after an hour, later ones less and less often, down to one per day |
+| All issues only wait for a place, for example because one cannot start | Tells you after 15 minutes |
+| An issue that could not start | Tells you at once, and goes on with the others |
+| Long checks, CI, an issue that waits for another one | Nothing. It mentions a step once that shows nothing new for 90 minutes, and never ends healthy work |
+
+**What still comes to you:** sensitive files, a larger scope, higher limits, expired logins and
+writes with an unknown result. The other issues go on meanwhile. To avoid such a stop, approve
+known files at the start, for example with `-- --approve-sensitive-path deploy/app.yaml`.
+
+**What you hear in Discord:** a message for each finished issue, one when the whole queue has
+ended, and one when something needs you. Questions and interruptions that CX handles itself
+only show on the card of the issue. If a session started the queue, the messages arrive in its
+channel, with a silent copy in **🔒-workflows**. Otherwise they only arrive there. Say “one at a time” if you want a single issue at once.
+Otherwise two run at the same time.
+
+Notices need the [Discord bot](DISCORD.md). Without it, they stay in
+`supervision-status`. To stop a supervised batch, stop its supervision first. The
+supervisor would otherwise start it again.
+
+**The policy** is optional. CX saves a copy when you start, so a later change of the file
+has no effect:
+
+```toml
+guidance = "Follow docs/PLAN.md. Prefer small changes and no new dependencies."
+
+[[answers]]                       # your answer to questions that match
+match = "closing keyword"
+answer = "Use Refs #N. CX closes the issue after the merge."
+
+[[answers]]
+issues = [41, 42]                 # your decision for these issues, whatever the words are
+answer = "The greeting is in upper case."
+```
+
+`match` is a regular expression without regard to case. An assistant writes the questions,
+so the words can differ from what you expect. If you know what an issue will ask, use
+`issues`, or write the decision into the issue. A rule with `match` answers at most two
+questions of an issue, and one with only `issues` answers one. All settings are in the
+[reference](WORKFLOWS-REFERENCE.md#supervision).
+
+<a id="list-and-watch-workflows"></a>
+<a id="issue-reports"></a>
+<a id="follow-progress"></a>
+
+## 👀 Follow Progress
+
+```bash
+cx workflows list                            # add --all for every project
+cx workflows watch                           # live view. q exits
+cx workflows watch 1a2b3c4d                  # one workflow with its latest output
+cx workflows watch --batch BATCH_ID          # a batch with rounds and tokens
+cx workflows status ID                       # the full state and report
+```
+
+`watch` accepts the first eight characters of a workflow ID. On the host,
+`cx workflows status ID` and `cx workflows events ID` accept any prefix of at
+least eight characters that identifies one workflow or batch in this project.
+If several match, type more characters. Use the full ID from
+`cx workflows list --json` for pause, cancel, resume, recover, revise and cleanup.
+Outside the project
+directory, add its path at the end. [Sessions](SESSIONS.md#workflow-groups)
+shows workflows too, below the conversation that started them.
+
+| State | Meaning | What to do |
+|---|---|---|
+| `ready` | CX is working, or about to | Nothing |
+| `waiting` | CX waits for checks, a review or its turn to merge. The list shows the reason | Nothing |
+| `paused` | You paused it, a dry run ended, or 12 hours are over | [Continue](#stop-and-continue) |
+| `blocked` | CX has a question | [Answer it](#answer-a-question) |
+| `stopped` | Its batch is not running | [Resume the batch](#stop-and-continue) |
+| `interrupted` | The local workflow stopped | [Inspect the work before recovery](#stop-and-continue) |
+| `needs-recovery` | A step was interrupted | [Recover](#recover-an-interrupted-issue) |
+| `failed` | The worker could not run commands | Fix the [permission](#before-you-start), then [start over](#start-over-or-take-over) |
+| `completed`, `cancelled` | Finished | See [Clean Up](#clean-up) |
+
+<a id="answer-a-question"></a>
+
+## 💬 Answer a Question
+
+CX asks when an issue is unclear, a change is risky or the work does not get
+better. The workflow stands still until you answer.
+
+**In Discord,** tap **Answer** below the question. See
+[Follow Issue Workflows](DISCORD.md#follow-issue-workflows).
+
+**On your computer,** run:
+
+```bash
+cx workflows answer ID --text "Empty input returns null" --authorize
+```
+
+`ID` is the full ID from `cx workflows list --json`, which also shows the question.
+Add the project path after it outside the project directory. `--text-stdin` reads the
+answer from the standard input.
+
+Your answer becomes a decision in the brief, the task description for all workers, and
+the workflow continues. This works before and after CX has posted its plan. CX posts an
+answer from before the plan on GitHub together with the plan. It refuses text that looks
+like a token or password. If the issue itself is wrong, improve it on GitHub and
+[start over](#start-over-or-take-over).
+
+An issue of a batch continues as soon as its running batch has a free place. If the
+batch has finished, CX starts it again for the answered issue only. A batch that you
+stopped stays stopped, and one from before CX 2.7.0 does not notice the answer. In both
+cases, CX prints the command that [resumes it](#stop-and-continue).
+
+An answer never approves files, raises a limit or settles a step with an unknown
+result. For that, and to change more than one decision, revise the brief:
+
+1. Save the current brief:
+
+   ```bash
+   cx workflows status ID | python3 -c 'import json,sys; json.dump(json.load(sys.stdin)["brief"], sys.stdout, indent=2)' > ~/brief.json
+   ```
+2. Add your answer to `decisions`, for example `["Empty input returns null"]`.
+   You can also change the scope, the acceptance criteria and the
+   [limits](WORKFLOWS-REFERENCE.md#limits). Leave the rest as it is.
+3. Send it back and continue. For an issue in a batch, leave out `--resume`,
+   wait until the batch has ended and [resume it](#stop-and-continue).
+
+   ```bash
+   cx workflows revise ID --brief ~/brief.json --authorize --resume
+   ```
+
+These questions need more than an answer:
+
+- **Sensitive files.** Review the changes. To approve specific files, add
+  `"approvedSensitivePaths": ["src/auth/login.js", "secrets.yaml"]` to the
+  brief with the exact paths you approve. Other sensitive files still stop
+  the workflow. For a new issue, repeat `--approve-sensitive-path PATH` for
+  each file.
+- **`Three consecutive failures of ...`** Run the check on GitHub again until it
+  passes. Then send the brief back.
+- **`Correction round limit reached`** Raise `limits.correctionRounds` in the brief, or
+  finish the work yourself.
+
+<a id="issue-overrides"></a>
+<a id="change-the-defaults"></a>
+
+## 🔧 Change the Defaults
+
+| Option | Effect |
+|---|---|
+| `--check 'NAME=COMMAND'` | Add a local test. Repeatable |
+| `--max-rounds N` | Allow 1 to 25 correction rounds after initial implementation. New issues default to 10 |
+| `--keep-sessions` | Keep the conversations and the worktree after success |
+| `--owner JSON` | Set anything else, such as `'{"closeIssue":false}'` |
+
+For all issues of a repository, commit a file `.cx/workflow.toml`, for example
+with the line `maxRounds = 7`. For all repositories, set `CX_WORKFLOW_DEFAULTS`
+to the full path of such a file. It applies to workflows that you start from
+your terminal. An issue can also restrict its workflow, for example with the
+words "don't merge". It cannot add commands or change permissions.
+
+If settings differ, the first of these wins: `--owner`, options, the issue,
+`.cx/workflow.toml`, `CX_WORKFLOW_DEFAULTS`, built-in defaults. The
+[reference](WORKFLOWS-REFERENCE.md#issue-settings) lists every setting.
+
+<a id="stopping-and-resuming-a-batch"></a>
+<a id="stop-and-continue"></a>
+
+## 🔄 Stop and Continue
+
+Stop while the state is `waiting`, if you can. If you stop a worker in the
+middle of its work, you have to [recover](#recover-an-interrupted-issue) the
+issue.
+
+**One issue.** Use your terminal, even if you started it in a conversation:
+
+```bash
+cx workflows pause ID
+cx workflows resume ID
+cx workflows cancel ID                       # final. Files, commits and the PR stay
+```
+
+A pause or cancel request from another container can be queued without
+confirmation. Check
+`cx workflows status ID`. If a merge is confirmed but CX needs to review new
+evidence before closing the issue, use `cx workflows resume ID`.
+
+If the session that ran a foreground workflow ended, open another CX session
+in the same project and account and use `cx-workflow pause ID`, `cx-workflow cancel ID`
+or, after checking the work and any remote writes, `cx-workflow recover ID --reconciled`.
+CX checks a kernel lock shared across containers. Older runs without this
+lock can still require verification in the original container.
+
+**A batch.** You cannot pause one issue of a batch. Press Ctrl-C to stop all of
+it, or stop the container of a background batch:
+
+```bash
+docker ps --no-trunc --filter label=io.cx.batch.instance --format '{{.Names}} {{.Command}}'
+docker stop -t 60 NAME                       # the one with "issues" in its command
+```
+
+To continue, use the same project and account. CX continues the issues that were
+idle and names those that need recovery:
+
+```bash
+cx workflows issues --resume BATCH_ID --authorize --background
+```
+
+CX uses the batch's saved CLI and account even if you have no automation
+default. You can omit either `--cli` or `--account`. Any value you supply
+must match the saved one.
+
+### Reboot or Update CX
+
+1. Pause single issues and stop batches. Nothing restarts by itself.
+2. Reboot or update. Do not delete stopped containers, for example with
+   `docker system prune`. A single issue needs its container to continue, and it
+   finishes with the CX version it started with.
+3. For a single issue, run `cx workflows recover ID --reconciled`. If its state
+   is then `paused`, run `cx workflows resume ID`.
+4. Resume batches as shown above. They use the new CX version.
+
+<a id="explicit-recovery-and-storage"></a>
+<a id="recover-an-interrupted-issue"></a>
+
+## 🩺 Recover an Interrupted Issue
+
+`needs-recovery` means that a step was cut off and CX cannot tell how it ended.
+CX stops, because repeating the step could change files or GitHub twice. Your
+files, commits and PR are kept.
+
+After a reboot, use the original workflow ID. A Codex or Claude Code coordinator
+can dispatch again after recovery, even if its last turn was interrupted.
+You keep the findings, decisions and rounds already used. No `--restart` or
+cherry-pick is needed. Sessions, Discord and the `nextCommand` field in
+`cx workflows status ID` show the next command for an interrupted issue.
+For a batch, recover the interrupted child by its own ID before resuming the batch.
+
+1. **Look.** Read `error` in `cx workflows status ID`. Check on GitHub whether
+   the comment, push or merge it names happened.
+2. **Recover.** Run `cx workflows recover ID --reconciled`. The option confirms
+   that you looked. CX checks that the old processes are gone, reads the result
+   from GitHub and returns to the review. It never repeats the interrupted step.
+3. **Continue.** A single issue continues by itself, unless it was paused. For
+   an issue in a batch, [resume the batch](#stop-and-continue).
+
+If a container stops while opening a conversation, CX protects conversations
+that could belong to that startup until recovery. You can still use conversations
+that CX can verify were created after the stop. If Docker has already removed
+the container, CX uses the first confirmed absence as the cutoff.
+
+If CX refuses, the message tells you why. The
+[recovery rules](WORKFLOWS-REFERENCE.md#recovery-rules) explain every case.
+
+| Message contains | What to do |
+|---|---|
+| `Consumed native worker without validated completion` | [Decide](#abandoning-an-unresolved-native-worker) whether to give up the implementer's turn |
+| `still alive` | Add `--stop-leftovers`. It stops only processes of this workflow |
+| `Watcher stopped` | Check the exit code or signal and the last 2 KiB of redacted error output in `cx workflows status ID`. Fix the source before recovery. CX writes nothing to GitHub after such an error |
+| `Codex history request timed out` | CX already tried the read once more on a new app server. Inspect status before recovery. CX never retries a change to a conversation |
+| `usage limit` | Wait for the reset, then recover |
+| `authentication failed` | Sign in with `cx --agent CLI --account NAME --login`, then recover |
+| `No Git author identity` | [Set name and email](#before-you-start), then recover |
+| `GitHub write outcome unresolved` | Check the outcome on GitHub before recovery. Never repeat an uncertain write |
+| `Applicable instructions changed` | `AGENTS.md` or `CLAUDE.md` in your checkout changed. Restore it, or start over |
+| `container missing` | The container was deleted. Check stopped workers and GitHub writes. For `waiting` or `needs-recovery`, run `cx workflows recover ID --reconciled --container-gone` to cancel. For other active states use `cx-workflow cancel ID` inside CX |
+
+<a id="abandoning-an-unresolved-native-worker"></a>
+
+### Give Up an Interrupted Worker
+
+Only you can decide this. Look at the files and commits first, then run
+`cx workflows recover ID --reconciled --abandon-native`. CX keeps the worker's
+commits and files, counts the round as used and lets the coordinator review what
+is there. CX first checks that the earlier worker has stopped. For a stopped
+batch, CX checks the specific container that ran the issue. You can recover
+after a container stop or crash without rebooting. If Docker cannot confirm
+the container's identity or that it stopped, CX refuses recovery.
+
+### Start Over or Take Over
+
+**To start over,** run `cx workflows cancel ID`, unless the workflow has failed.
+If it opened a PR, close the PR and delete its branch on GitHub. Then run
+`cx workflows issue 42 --restart --authorize`. Even if you renamed the issue,
+CX checks and reuses the original branch name, including for a batch member.
+If you changed the branch settings, restore the original name before restarting.
+
+<a id="start-over-after-an-upgrade"></a>
+
+**After an upgrade,** a workflow keeps the version of CX that it started with. If a
+fix in the new version concerns a workflow that stopped, start it over:
+
+```bash
+cx workflows cancel ID PROJECT
+cx workflows recover ID PROJECT --reconciled   # only for needs-recovery
+gh pr close PR_NUMBER --delete-branch
+cx workflows issue 42 --restart --project PROJECT --authorize
+```
+
+**To take over,** use the local branch `cx-workflow/ID` in your project. It has
+the commits of the workflow. Push it under a name of your own, then cancel the
+workflow:
+
+```bash
+git log --oneline main..cx-workflow/ID
+git push origin cx-workflow/ID:my-branch
+```
+
+If a cancelled workflow still shows `needs-recovery`, recover it once.
+
+<a id="action-time-limits"></a>
+<a id="validation-and-remaining-gates"></a>
+<a id="limits-and-costs"></a>
+
+## 🚧 Limits and Costs
+
+| Limit | Default |
+|---|---|
+| One run, before it pauses | 12 hours |
+| One implementation turn / one review turn | 15 minutes / 10 minutes |
+| One local test | 30 minutes |
+| Correction rounds | 10 for new issues, 3 for manual briefs |
+| Updates of a PR after the default branch moved | 10 |
+| Notice when nothing moves | After 15 minutes |
+
+You can change most of these [in the brief](WORKFLOWS-REFERENCE.md#limits).
+
+- **Usage.** Each issue uses a coordinator, and an implementer and a reviewer
+  for every round. All count towards your account's limits, and parallel issues
+  use them up faster. CX uses no model while it waits.
+- **Sensitive files.** CX stops before it pushes a change to a path that
+  contains [a sensitive word or protected filename](WORKFLOWS-REFERENCE.md#sensitive-paths).
+  CX splits paths at separators, digits and camelCase boundaries, so `authService.ts` and `ssh_config` stop a push while `docs/authors.md` and `tokenizer.ts` pass. Add path
+  prefixes with `sensitivePaths`.
+- **Instructions.** Do not change `AGENTS.md` or `CLAUDE.md` in your checkout
+  while a workflow runs. This includes `git pull` and switching branches.
+- **Isolation.** Workers have the same access as an assistant in a CX session.
+  Their roles are rules, not a
+  [security boundary](WORKFLOWS-REFERENCE.md#security-properties).
+
+<a id="clean-up"></a>
+
+## 🧹 Clean Up
+
+After success, CX archives the conversations and removes the worktree, the local
+branch and the container. In [Sessions](SESSIONS.md#workflow-groups), look under
+**Archived**. The branch on GitHub stays, unless your repository deletes merged
+branches.
+
+After a cancelled or failed run, everything stays for you to inspect:
+
+- To remove the stopped container, run `cx workflows cleanup ID`.
+- To remove the worktree, run this inside a CX session of the project:
+  `git -C /workspace/main worktree remove /cx-env/workflows/ID/worktree`.
+
+To delete any workflow permanently, run
+`cx workflows remove ID` with its full ID or press **d** on its Sessions row.
+This removes its conversations, saved artifacts, stopped container, worktree,
+local `cx-workflow/ID` branch and records. It leaves the starting conversation
+alone and works even if that conversation is gone. GitHub stays unchanged.
+
+Review the [confirmation options](SESSIONS.md#rename-or-delete). Each changed
+checkout and each branch without evidence of a saved copy needs separate
+consent. A confirmed workflow push or merge, a remote-tracking branch or the
+current project branch can establish that a commit is saved. The commit that an
+issue workflow started from came from GitHub and needs no consent, even if your
+local `origin/main` is older. A workflow with its own brief can start from a commit
+that exists only here. That start needs no consent only while another branch or tag
+keeps it. If CX cannot verify it in the local repository, it asks.
+
+Confirm once to end the selected open workflows and delete them. CX first
+requests cancellation. If necessary it stops the verified dedicated container
+or individual workers with exact workflow markers. Shared sessions and
+unselected batch members keep running. After a host restart you can delete
+directly, even with a missing container. CX never starts a container or worker
+to end a workflow. Recovering an already ended workflow with
+`cx workflows recover ID --reconciled` clears stale markers and reports the end.
+
+CX checks for lost work after termination. A pending merge can still happen.
+Check GitHub before discarding any uncertain write record. CX never repeats
+the write. Keeping any item preserves the whole selection with workflows ended.
+For scripts use `--yes`, add `--end-running` for live workflows and supply
+`--discard ITEM` separately for each loss you accept.
+
+CX removes symbolic links in the workflow folder as links. Their targets stay
+unchanged. It refuses files of other users, pipes and devices, and a link in
+place of the workflow folder, its `worktree` or `artifacts` folder or a record
+that CX must read. For an entry inside the folder, the message names its path
+there and the next step. Nothing is deleted until you resolve it.
+
+Restore Docker or fix unreadable records or Git metadata before retrying.
+If the workflow folder is gone,
+CX offers to remove the remaining display files and any stopped container
+it can verify from the service receipt. If container removal fails, the row
+and receipt remain available for retry.
+
+If the project is unavailable, CX lists Git entries it cannot remove. Inspect those
+entries when you regain access. After an interruption, check the remaining
+resources and repeat the deletion from the remaining row.
+
+<a id="more-detail"></a>
+
+## 📚 More Detail
+
+| Topic | Reference |
+|---|---|
+| <a id="start-a-local-task"></a>Run a task from your own brief, without an issue | [Manual Briefs](WORKFLOWS-REFERENCE.md#manual-briefs) |
+| <a id="authorized-brief-revisions"></a>What a revised brief can change | [Brief Revisions](WORKFLOWS-REFERENCE.md#brief-revisions) |
+| <a id="github-workflows"></a>How CX checks, publishes and merges a PR | [GitHub Access and Merging](WORKFLOWS-REFERENCE.md#github-access-and-merging) |
+| <a id="lifecycle-and-evidence"></a>States, reports, logs and files | [States and Reports](WORKFLOWS-REFERENCE.md#states-and-reports) |
+| <a id="codex-native-worker-preview"></a><a id="claude-native-worker-preview"></a>Native workers (preview) | [Codex](WORKFLOWS-REFERENCE.md#codex-workers), [Claude](WORKFLOWS-REFERENCE.md#claude-workers) |
+| <a id="optional-two-worker-batches"></a>Two workers for one task (preview) | [Two-Worker Batches](WORKFLOWS-REFERENCE.md#two-worker-batches) |
+| <a id="native-participants-and-history-ownership"></a>Which conversations belong to a workflow | [Ownership and Storage](WORKFLOWS-REFERENCE.md#ownership-and-storage) |
+| <a id="explicit-codex-parent-delivery"></a><a id="managed-claude-owner-delivery"></a><a id="native-claude-feasibility-test"></a>Notices in a conversation | [Codex](WORKFLOWS-REFERENCE.md#codex-delivery), [Claude](WORKFLOWS-REFERENCE.md#claude-delivery) |

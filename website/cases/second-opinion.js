@@ -1,0 +1,22 @@
+addCase({
+  slug: 'second-opinion', title: 'Ask both assistants the same question', area: 'Everyday', minutes: 4,
+  situation: 'Shoppers sometimes tap Remove by mistake. You have a Codex chat and a Claude Code chat for my-app. You want a second opinion before changing the cart.',
+  steps: [
+    {title: 'Open the Codex conversation', text: 'Choose your Codex account. In Sessions, use the arrow keys to select Cart layout and press Enter.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx ~/projects/my-app'], ['out', 'Cart layout    Codex    my-app'], ['out', 'Cart review    Claude   my-app']]},
+    {title: 'Ask Codex about the two options', text: 'Mention what shoppers stand to lose. Copy the question so you can ask it again.', screen: 'terminal', bar: 'Codex · Cart layout',
+      lines: [['me', 'Removing a cart item also clears its gift note. Should we ask for confirmation or offer Undo?'], ['ai', 'Offer Undo so shoppers can clear several items quickly. Restore the gift note along with the item.']]},
+    {title: 'Switch to Claude Code', text: 'Press Ctrl-], let go, then press s. Select Cart review and press Enter. Choose a Claude account. Codex keeps running in the background.', screen: 'terminal', bar: 'Sessions',
+      lines: [['out', '* Cart layout    Codex    my-app'], ['out', 'Cart review    Claude   my-app']]},
+    {title: 'Paste the same question', text: 'Give Claude Code the same facts. Leave out the first answer so you can hear a fresh view.', screen: 'terminal', bar: 'Claude Code · Cart review',
+      lines: [['me', 'Removing a cart item also clears its gift note. Should we ask for confirmation or offer Undo?'], ['ai', 'Ask for confirmation when there is a gift note. A shopper who misses Undo may have to write the whole note again.']]},
+    {title: 'Read the first answer again', text: 'Press Ctrl-], release it, then press s. Select the Codex row marked [running] and press Enter to see the first answer again.', screen: 'terminal', bar: 'Sessions',
+      lines: [['out', 'Cart layout    Codex    my-app    [running]'], ['out', '* Cart review    Claude   my-app']]},
+    {title: 'Write down the decision', text: 'In your editor, compare the two ideas. You can keep removal quick for most items and still protect a gift note.', screen: 'files', bar: 'my-app',
+      lines: [['dir', 'design/', 'Cart notes'], ['file', 'options.md', 'Codex favors speed. Claude Code points out that shoppers can miss Undo.'], ['file', 'decision.md', 'Offer Undo for ordinary items. If there is a gift note, ask before removing the item.']]},
+  ],
+  result: 'You have a rule for the cart and a reason for it. Both conversations are still available in Sessions.',
+  commands: ['cx ~/projects/my-app'],
+  tips: ['The n key starts a chat with the current assistant and account. To switch assistants, select a conversation for the other one.', 'Switching leaves an unsent draft in its original chat. Only the assistant on screen receives your keys.'],
+  links: [['SESSIONS.md#open-sessions', 'Open Sessions'], ['SESSIONS.md#switch-without-losing-your-draft', 'Switch without losing your draft']],
+});

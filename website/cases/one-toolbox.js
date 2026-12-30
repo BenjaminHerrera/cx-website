@@ -1,0 +1,22 @@
+addCase({
+  slug: 'one-toolbox', title: 'One toolbox for five projects', area: 'Tools', minutes: 5,
+  situation: 'You run tests in five projects. They all need Python and pytest. You want to install both tools once.',
+  steps: [
+    {title: 'Pick a project for setup', text: 'Start in the reports folder. Each of the five folders is a separate CX project.', screen: 'files', bar: '~/projects/',
+      lines: [['dir', 'reports/', 'Monthly reports'], ['dir', 'imports/', 'CSV imports'], ['dir', 'charts/', 'Sales charts'], ['dir', 'invoices/', 'Invoice totals'], ['dir', 'exports/', 'CSV exports']]},
+    {title: 'Open a shell with write access', text: 'On your computer, give this shell permission to change shared environments.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cd ~/projects/reports'], ['cmd', 'CX_ENV_SHARED_WRITE=1 cx --shell']]},
+    {title: 'Install the tools and leave the shell', text: 'Create an environment called tools. Add pytest, select the environment for reports, then type exit to end write access.', screen: 'terminal', bar: 'CX shell · reports',
+      lines: [['cmd', 'cx-env shared create tools -c conda-forge python'], ['cmd', 'cx-env shared install tools -c conda-forge pytest'], ['cmd', 'cx-env use @shared/tools'], ['cmd', 'exit']]},
+    {title: 'Select the tools in imports and charts', text: 'Open a normal shell in each folder. The shared environment is read-only. Each project can still save its own selection.', screen: 'terminal', bar: 'Your computer · imports and charts',
+      lines: [['cmd', 'cd ~/projects/imports'], ['cmd', 'cx --shell'], ['cmd', 'cx-env use @shared/tools'], ['cmd', 'exit'], ['cmd', 'cd ~/projects/charts'], ['cmd', 'cx --shell'], ['cmd', 'cx-env use @shared/tools'], ['cmd', 'exit']]},
+    {title: 'Connect invoices and exports', text: 'Use the same name in the last two projects. Leave the exports shell open to check the selection.', screen: 'terminal', bar: 'Your computer · invoices and exports',
+      lines: [['cmd', 'cd ~/projects/invoices'], ['cmd', 'cx --shell'], ['cmd', 'cx-env use @shared/tools'], ['cmd', 'exit'], ['cmd', 'cd ~/projects/exports'], ['cmd', 'cx --shell'], ['cmd', 'cx-env use @shared/tools']]},
+    {title: 'Check Python in exports', text: 'Check the saved name. Use cx-env run to try Python now. In your next session, you can run Python directly.', screen: 'terminal', bar: 'CX shell · exports',
+      lines: [['cmd', 'cx-env active'], ['out', '@shared/tools'], ['cmd', 'cx-env run -- python --version'], ['out', 'Python 3.12.8'], ['cmd', 'exit']]},
+  ],
+  result: 'All five projects now use the same Python and pytest. In normal sessions, the shared environment stays read-only.',
+  commands: ['CX_ENV_SHARED_WRITE=1 cx --shell', 'cx-env shared create tools -c conda-forge python', 'cx-env shared install tools -c conda-forge pytest', 'cx-env use @shared/tools', 'exit', 'cx --shell'],
+  tips: ['Changes affect every project using the environment, even during a running session.', 'Keep secrets out of shared environments. Every project can read them.', 'Only one shell can have write access at a time. Close it before you open another one with write access.'],
+  links: [['USAGE.md#shared-environments', 'Shared Environments']],
+});

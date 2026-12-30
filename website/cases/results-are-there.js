@@ -1,0 +1,22 @@
+addCase({
+  slug: 'results-are-there', title: 'Wait for a file on a server', area: 'Watching', minutes: 2,
+  situation: 'Your tests take hours on my-server. They write results.json when they finish. You want to know which tests failed.',
+  steps: [
+    {title: 'Ask for a summary', text: 'At 9 am, you give the assistant the server name and the full path to the file.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['me', 'Wait for /remote/project/results.json on my-server. Then tell me how many tests passed and which ones failed.']]},
+    {title: 'Start the watch', text: 'The assistant runs this inside CX. The first line shows the starting state. The file is missing.', screen: 'terminal', bar: 'CX · 9 am',
+      lines: [['cmd', "cx-watch file --host my-server --path /remote/project/results.json --until-match '^exists '"], ['out', 'baseline  missing /remote/project/results.json']]},
+    {title: 'Leave the conversation open', text: 'Two hours pass. The watch checks every 30 seconds. With no change to report, it stays quiet.', screen: 'terminal', bar: 'CX · 11 am',
+      lines: [['out', 'baseline  missing /remote/project/results.json']]},
+    {title: 'The file appears at noon', text: 'The watch reports that the file appeared. Its state now matches the pattern, so the watch ends.', screen: 'terminal', bar: 'CX · noon',
+      lines: [['out', 'appeared  /remote/project/results.json'], ['out', 'end']]},
+    {title: 'Read the results', text: 'This assistant can follow background output. When it sees the event, it reads the new file on my-server.', screen: 'files',
+      lines: [['dir', '/remote/project/', 'my-server'], ['file', 'results.json', '{"passed": 48, "failed": ["search", "checkout"]}']]},
+    {title: 'See what failed', text: 'Back in the conversation, you get the pass count and the names of both failed tests.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['ai', '48 of 50 tests passed. The two failures were search and checkout.']]},
+  ],
+  result: 'Three hours after you asked, you know which two tests to investigate.',
+  commands: ["cx-watch file --host my-server --path /remote/project/results.json --until-match '^exists '"],
+  tips: ['Use an SSH alias from your computer for my-server. Each check starts in your home folder on the server, so give the full path.', 'A watch cannot wake a closed conversation. If your assistant cannot follow background output, ask it to check.', 'If your assistant stops background commands after 30 minutes, use --max-runtime 1700 and restart the watch with the same arguments. It remembers earlier events.'],
+  links: [['WATCH.md#wait-for-a-file-or-command', 'Wait for a File or Command'], ['WATCH.md#read-the-output', 'Read the Output']],
+});

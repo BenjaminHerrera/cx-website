@@ -1,0 +1,235 @@
+<a id="upgrade-and-back-up"></a>
+
+# 🔄 Upgrade and Back Up
+
+[Handbook home](README.md) · [Installation](INSTALL.md) · [Changelog](../CHANGELOG.md)
+
+An upgrade replaces the program on your computer and rebuilds the Docker image.
+Your projects, accounts, conversations and environments stay where they are.
+
+<a id="upgrade-to-v263"></a>
+<a id="upgrade-to-v262"></a>
+<a id="upgrade-to-v261"></a>
+<a id="upgrade-to-v260"></a>
+<a id="upgrade-to-v253"></a>
+<a id="upgrade-to-v252"></a>
+<a id="upgrade-to-v251"></a>
+<a id="upgrade-to-v250"></a>
+<a id="upgrade-to-v240"></a>
+<a id="upgrade-to-v230"></a>
+<a id="update-from-an-earlier-cx-checkout"></a>
+
+## 🚀 Upgrade to 2.7.0
+
+1. Exit every running CX session.
+2. [Back up your data](#keep-the-right-data) if you have not done so recently.
+3. Update and install. From a Git checkout:
+
+   ```bash
+   git switch main
+   git pull --ff-only
+   ./install.sh
+   ```
+
+   From a release, extract `cx-2.7.0-install.tar.gz` and run `./install.sh`
+   inside it. If you installed with `--prefix`, use the same prefix again.
+4. Check the result and start a new session:
+
+   ```bash
+   cx --version     # cx 2.7.0
+   cx --doctor
+   ```
+
+**What to know about this release:**
+
+- **The image has to be rebuilt.** `./install.sh` does this. If you use
+  `./install.sh --no-build`, run `cx --build` afterwards.
+- **Restart the Discord bot.** Run `cx discord stop`, then `cx discord start`. If you
+  started it with `cx discord enable`, run that command again instead.
+- **Open your terminals again.** Older ones keep working with the new bot, but their
+  assistants do not know how to [send files](DISCORD.md#files).
+- **Codex and your own `config.toml`.** The installer updates this file if it is still the
+  one that CX shipped, and says so. If you changed it, it stays. Then copy the two paragraphs
+  that start with *If the user wants a project board* and *If the user has the CX Discord
+  bot* from the new `config/config.toml` to your `developer_instructions`. SSH sessions and
+  Claude Code get them without this step.
+- **Issue workflows keep the version that they started with.** Let running ones
+  finish before you upgrade, or [start them again](WORKFLOWS.md#start-over-after-an-upgrade).
+  The new bot can answer their questions. A batch from an older version takes an answered
+  issue back only after you resume it.
+- **The limits in Discord now show what is left,** not what is used.
+- **New:** tell a session to [work on a board or a list of issues](WORKFLOWS.md#keep-a-queue-moving)
+  without your input. If you or an assistant wrote a script for this, stop it first. For a
+  board, your GitHub token needs [access to projects](WORKFLOWS.md#github-token-permissions).
+
+**If you come from a version before 2.6.3,** these changes are new for you too:
+
+- **New in Discord:** a [note about background work and usage](DISCORD.md#background-work-and-usage)
+  at the end of each channel, and [`/timer`](DISCORD.md#timers).
+
+**If you come from a version before 2.6.2,** these changes are new for you too:
+
+- **Most conversations that an old workflow blocked are free after the upgrade.** Those
+  from the first minutes after the interrupted start stay protected. CX then names the
+  workflow and the command to look at it.
+
+**If you come from a version before 2.6.1,** these changes are new for you too:
+
+- **`/model` in Discord** changes the model and effort of a conversation.
+- **New issue workflows allow 10 correction rounds instead of 5.** To keep 5, set
+  `maxRounds = 5` in [your defaults](WORKFLOWS.md#issue-overrides) or use `--max-rounds 5`.
+- **Codex and your own `config.toml`.** An upgrade keeps your
+  `~/.local/share/cx/config/config.toml`. To tell Codex that scheduled tasks run outside
+  CX, copy the paragraph that starts with *Scheduled tasks, automations and cloud agents*
+  from the new `config/config.toml` to your `developer_instructions`. SSH sessions and
+  Claude Code get it without this step.
+
+**If you come from a version before 2.6.0,** these changes are new for you too:
+
+- **Messages from Discord now go into the open session.** You no longer need
+  **Take over** to write from your phone while a terminal is open. To keep the
+  earlier way, run `cx discord join off`. See
+  [Follow Work from the Computer](DISCORD.md#follow-work-from-the-computer).
+- **Channels disappear when you archive or delete on the computer.** Discord now
+  follows changes in Sessions. A channel whose conversation no longer exists goes too.
+- **Deleting a conversation ends its open workflows.** You confirm once. CX still asks
+  separately before it discards work.
+- **Closing CX no longer stops an issue workflow that runs in its own container.** It
+  keeps working in the background. Use `cx workflows pause ID` or
+  `cx workflows cancel ID` to stop it.
+
+**If you come from a version before 2.5.3,** this change is new for you too:
+
+- **Deleting a conversation can delete more than before.** The issue workflows that
+  you started from it go too. CX lists them and asks first. See
+  [Delete a Conversation](SESSIONS.md#delete-a-conversation-with-everything-beneath-it).
+
+**If you come from a version before 2.5.2,** this change is new for you too:
+
+- **Issue workflows look for the CI jobs that have to pass.** This happens only if
+  GitHub names no required checks. The plan on the issue lists the jobs. To choose
+  them yourself, set [`requiredChecks`](WORKFLOWS-REFERENCE.md#issue-settings).
+
+**If you come from a version before 2.5.1,** these changes are new for you too:
+
+- **Sessions keep their connection when you switch to your phone.** This works for
+  terminals that you start with 2.5.1 or newer.
+- **CX also asks about folders that you add with `--add-dir`** before it starts
+  Claude. It remembers only a yes. See [Trust a Project](WORKSPACES.md#trust-a-project).
+
+**If you come from a version before 2.5.0,** these changes are new for you too:
+
+- **Newer assistants.** The image contains Codex CLI 0.180.0 and Claude Code 2.1.358.
+  If you set `CX_CODEX_VERSION` or `CX_CLAUDE_VERSION` for an earlier release,
+  remove them to get these versions.
+- **Codex can approve steps by itself in one mode.** CX gives Codex full access
+  inside the container, and that stays the same. Only if you start Codex with
+  `--sandbox workspace-write` does the new version let an automatic reviewer decide
+  about steps that leave the sandbox. To decide yourself, add
+  `approvals_reviewer = "user"` to `config.toml`.
+- **CX asks whether you trust a project** before it starts Claude there for the
+  first time.
+- **The Discord bot is optional.** Nothing connects to Discord until you run
+  `cx discord setup`. See [CX on Your Phone](DISCORD.md).
+
+**If you come from a version before 2.4.0,** these changes are new for you too:
+
+- **The versions of the CLIs are fixed.** Earlier images installed the latest Codex
+  version at build time. Set `CX_CODEX_VERSION` before building to choose another one.
+  Native workflow workers then refuse to start.
+- **Old program backups are removed.** Each upgrade now keeps the three newest
+  `backup-*` directories in `PREFIX/share/cx`. To keep more, run
+  `./install.sh --keep-backups N` or `--keep-backups all`. These backups contain
+  program files only, never your data.
+- **CX can live on another drive.** `~/.local/share/cx` may be a symlink. If an
+  earlier installer stopped with "already exists and is not managed by this
+  installer" for this reason, run the new one again.
+- **Issue workflows are new.** They need a Git identity in each repository
+  (`user.name` and `user.email`) and GitHub access. See
+  [Issue Workflows](WORKFLOWS.md).
+
+Your settings in `~/.local/share/cx/config/config.toml` are kept. Version 2.4.0 added
+two defaults there. Compare your file with the new release's `config/config.toml` if
+you want them:
+
+- `check_for_update_on_startup = false` stops Codex from offering an update when
+  it starts. Decline that offer. It cannot work inside CX.
+- The default instructions now mention issue workflows.
+
+<a id="portable-updates-and-rollback"></a>
+
+## 🎒 Upgrade a Portable Bundle
+
+1. Stop every session that uses the bundle.
+2. Extract the new bundle outside your project.
+3. Move your private `data/` directory into it, and copy over any changes you
+   made to `config/config.toml`.
+4. Run `./cx --build` in the new bundle.
+
+Never replace saved data with an empty directory, and never share a used bundle:
+its `data/` directory contains your logins and conversations.
+
+<a id="keep-the-right-data"></a>
+
+## 💾 Back Up Your Data
+
+| Data | Default location |
+|---|---|
+| Accounts, conversations and session names | `~/.local/share/cx/data` |
+| Development environments and workflow records | `~/.local/share/cx/environments` |
+| Your CX configuration | `~/.local/share/cx/config` |
+| Slurm settings per server | `~/.config/cx/slurm-servers.json` |
+| Projects and shared files | Where you keep them |
+| Files on servers | On the server |
+
+If you set `CX_DATA_HOME`, `CX_ENV_HOME`, `CX_CONFIG_DIR`, `XDG_CONFIG_HOME` or
+`CX_SLURM_CONFIG`, use those locations instead. Stop CX before you copy, copy
+whole directories, and keep file permissions. Store backups privately: they
+contain your logins.
+
+<a id="roll-back"></a>
+
+## ⏪ Roll Back
+
+The installer saves the previous program in
+`PREFIX/share/cx/backup-TIMESTAMP.SUFFIX/program`. To return to it, move the
+current `program` directory aside and move the saved one into its place. Then
+run `cx --build`, so that the image matches the program again.
+
+Going back does not undo changes made to projects, conversations, environments
+or servers in the meantime.
+
+<a id="ssh-handoff-and-provider-checks-from-main"></a>
+<a id="github-cli-access-from-main"></a>
+<a id="cx-15-codex-sessions-history-fix-in-v213"></a>
+<a id="cx-13-mcp-startup-fix-in-v212"></a>
+<a id="changes-in-211"></a>
+<a id="changes-in-210"></a>
+<a id="changes-in-201"></a>
+<a id="issue-workflow-preview"></a>
+
+## 📜 Coming From an Older Version
+
+Follow the steps above. These notes apply in addition:
+
+| Upgrading from | Also do this |
+|---|---|
+| 2.2.x or earlier | Nothing extra. Sessions now opens first; press `n` for a new conversation |
+| 2.1.x or earlier | For `gh` inside CX, add a [GitHub token file](ACCOUNTS.md#github-cli-access). If you changed `developer_instructions`, merge in the watcher paragraph from the new `config/config.toml` |
+| 2.1.2 or earlier | Open Sessions once. It repairs Codex entries whose saved path is outdated |
+| 1.x | Rerun `cx --setup-slurm ALIAS --shared-dir /shared/path/cx` for each Slurm server |
+| 1.0.x | Update scripts for the [new workspace paths](INSTALL.md#workspace-migration-from-10x) |
+
+The [changelog](../CHANGELOG.md) lists every change by version.
+
+<a id="migrate-older-account-homes"></a>
+
+## 👤 Move Older Account Data
+
+CX accounts start empty and need their own login. To copy conversations from
+your normal Codex or Claude installation, follow
+[Import Native Sessions](IMPORTING.md). It does not copy logins.
+
+If you set `CX_CODEX_HOME`, CX uses that directory directly and skips accounts
+and Sessions. To switch to CX accounts, unset it, add an account and sign in.
+The old directory stays in place.

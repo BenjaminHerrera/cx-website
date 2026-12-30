@@ -1,0 +1,20 @@
+addCase({
+  slug: 'review-came-in', title: 'Answer a review comment on GitHub', area: 'Watching', minutes: 3,
+  situation: 'Your pull request adds a CSV export to the orders page. You want to know when a reviewer has a question.',
+  steps: [
+    {title: 'Find the pull request number', text: 'On GitHub, look for the number beside the title. You need the repository name and the number 42.', screen: 'github', bar: 'my-team/my-app',
+      lines: [['title', 'Export orders to CSV #42'], ['state', 'Open']]},
+    {title: 'Start the watch inside CX', text: 'Run this in the CX shell. The first line, called the baseline, shows the current state. Then the terminal stays quiet until something changes.', screen: 'terminal', bar: 'CX shell',
+      lines: [['cmd', 'cx-watch github --repo my-team/my-app --pr 42'], ['out', 'baseline  my-team/my-app #42  open']]},
+    {title: 'Spot the new question', text: 'A new line appears. The review_comment event tells you someone left a comment on the code in pull request #42.', screen: 'terminal', bar: 'CX shell',
+      lines: [['out', 'baseline  my-team/my-app #42  open'], ['out', 'review_comment  my-team/my-app #42  If I filter by date, does the CSV include all matching orders or just those on…']]},
+    {title: 'Read the full comment', text: 'Open #42 on GitHub. The reviewer is asking about the export button in orders.js.', screen: 'github', bar: 'my-team/my-app · orders.js',
+      lines: [['title', 'Export orders to CSV #42'], ['comment', 'Reviewer', 'If I filter by date, does the CSV include all matching orders or just those on the current page?']]},
+    {title: 'Post your reply on GitHub', text: 'cx-watch only reads from GitHub. Type your answer in the same thread on GitHub and post it.', screen: 'github', bar: 'my-team/my-app · orders.js',
+      lines: [['title', 'Export orders to CSV #42'], ['comment', 'Reviewer', 'If I filter by date, does the CSV include all matching orders or just those on the current page?'], ['comment', 'You', 'The CSV includes all matching orders. If 80 orders match and you see 20 per page, you get all 80.']]},
+  ],
+  result: 'The reviewer can see your answer right under the question on pull request #42.',
+  commands: ['cx-watch github --repo my-team/my-app --pr 42'],
+  tips: ['A watch event shows at most 80 characters of a comment. Read the full question on GitHub before you reply.', 'By default, the watch keeps running after a comment. It ends when the pull request is merged or closed.'],
+  links: [['WATCH.md#follow-a-pull-request-and-ci', 'Follow a pull request'], ['WATCH.md#read-the-output', 'Read watch events']],
+});

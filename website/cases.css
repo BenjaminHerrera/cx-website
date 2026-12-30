@@ -1,0 +1,42 @@
+/* Overview and player of the use cases. Colours come from style.css. */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:34px}
+.grid a{display:flex;flex-direction:column;gap:8px;background:var(--sky);border-radius:6px;padding:18px;text-decoration:none;min-height:148px}.t-mint a{background:var(--mint)}.t-night a{background:light-dark(#0b1020,#1c2c4e);color:#e9f2fb}.grid a:hover b{text-decoration:underline}.grid b{font-size:19px;line-height:1.2;font-stretch:108%}.grid span{font-size:15.5px;line-height:1.4}.grid small{margin-top:auto;font-size:14px}
+.grid .seen{display:inline-block;margin-inline-start:4px;padding:0 6px;border:1px solid;border-radius:6px;font-size:13px}
+#cases h2{font-size:26px;margin:26px 0 12px}
+#player h1{max-width:20ch}.playhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:18px}
+.play{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3.4vw,52px);margin-top:28px;align-items:start}
+
+.play .btn[hidden]{display:none}
+.step-actions{display:flex;gap:10px;text-align:center}.step-actions .btn{padding-inline:10px}
+.steps li:not(.ink){border-bottom:1px solid var(--line)}.steps button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;padding:13px 14px;border-radius:6px}.steps button:focus-visible{outline:3px solid var(--ink)}.steps b{display:block}.steps span{display:block;font-size:16px;line-height:1.45}.steps [aria-current=step]{background:var(--ink);color:var(--bg)}
+.stage{position:sticky;top:16px}.stage .mobile{height:470px;max-width:360px;margin-inline:auto}.stage .scr{min-height:300px;max-height:470px;overflow:auto;padding:14px 16px}.stage .wide{border-color:#24324f}
+.hub{background:#fff;color:#1c2330;border-radius:8px;padding:18px;min-height:300px;color-scheme:light}.hub h4{margin:0 0 12px;font-size:20px;line-height:1.25}.hub p{border:1px solid #d3dae4;border-radius:6px;padding:10px 12px;margin:0 0 10px;font-size:15.5px;max-width:none}.hub p b{display:block;font-size:14px;color:#536074}.hub .ck{display:flex;gap:10px;align-items:center;border:0;padding:4px 2px;margin:0}.hub i{width:12px;height:12px;border-radius:50%;background:#12805c;flex:none}.hub .run i{background:#d39b00}.hub .bad i{background:#c2412c}.hub .st{display:inline-block;background:#1c2330;color:#fff;border:0;border-radius:20px;padding:5px 14px;font-weight:650}.hub .st.merged{background:#6f42c1}.hub .st.open{background:#12805c}
+.tree.big{background:var(--field);border-radius:8px;padding:18px;min-height:300px}.stage .kan{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));min-height:300px}.stage .col{min-height:280px}
+.foot{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,48px);margin-top:30px}.foot li{padding:6px 0}
+.related{margin-top:30px}.related div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.related a{background:var(--field);border-radius:6px;padding:14px 18px;font-weight:650;overflow-wrap:anywhere}
+@media(max-width:860px){.play,.foot{grid-template-columns:minmax(0,1fr)}.stage{position:static;order:-1}}
+.moves .grid a:hover{transform:translateY(-4px);box-shadow:0 12px 22px #0b102026}.steps button{transition:color .3s}.steps [aria-current=step]{background:transparent!important}
+.steps button{position:relative}.steps button i{position:absolute;left:14px;right:14px;bottom:5px;height:3px;border-radius:2px;background:currentColor;transform:scaleX(0);transform-origin:left}
+.scr .cmd,.scr .me{width:fit-content;max-width:100%}.stage{border-radius:10px}@media(min-width:861px){.stage{min-height:474px}}
+#player:not([hidden])+#overview{border-top:0}
+.nb{white-space:nowrap}
+
+@media print{
+  body:has(#player:not([hidden])){background:#fff;color:#000}
+  body:has(#player:not([hidden])) > :is(.skip,header,footer),
+  #player:not([hidden]) + #overview,
+  #player :is(.playhead,.row,.stage,.copy,.related,.ink,.steps i,.cmdline + p){display:none}
+  #player{background:#fff;color:#000;padding:0;overflow-wrap:anywhere}
+  #player h1{max-width:none;font-size:22pt}
+  #player h3{break-after:avoid}
+  #player .play,#player .foot,#player .cmdline{display:block}
+  #steps{list-style:decimal;padding-inline-start:2em}
+  #steps li{border:0;margin-bottom:12px;break-inside:avoid}
+  #steps button{padding:0;color:inherit;outline:none;transition:none}
+  #player .cmdline{background:none;color:inherit;overflow:visible;break-inside:avoid}
+  #player pre{padding:0;white-space:pre-wrap;overflow:visible;overflow-wrap:anywhere}
+}
+/* On a phone, the screen stays in sight while you go through the steps. */
+@media screen and (max-width:860px){.stage{position:sticky;top:58px;z-index:2;background:inherit}.play{background:inherit}#player{--stage:min(330px,44svh)}.stage .mobile{height:var(--stage)}.stage .scr{min-height:0;height:calc(var(--stage) - 40px);max-height:none}.stage :is(.hub,.tree.big,.kan){min-height:0;height:var(--stage);overflow:auto}.stage .kan .col{min-height:0}.steps li:not(.ink) button:not([aria-current]) span{display:none}}
+.steps .nb{display:inline}

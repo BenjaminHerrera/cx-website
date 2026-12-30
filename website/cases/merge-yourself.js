@@ -1,0 +1,20 @@
+addCase({
+  slug: 'merge-yourself', title: 'Merge the pull request yourself', area: 'Issues', minutes: 3,
+  situation: 'A discount appears twice on an invoice. You want CX to fix the total, but you want to merge the pull request (PR) yourself.',
+  steps: [
+    {title: 'Choose when to take over', text: 'For issue #42, you can take the first look at the fix or wait for a CX review. Pick one of the two commands below.', screen: 'github', bar: 'my-app · Issues',
+      lines: [['title', 'Apply the invoice discount only once #42'], ['state', 'Open'], ['comment', 'Issue description', 'A $10 discount on a $50 order gives an invoice total of $30. It should be $40. Please add a test for this order.']]},
+    {title: 'Option A · Stop at the draft', text: 'Run this from your project if you want to review the change yourself. CX makes the fix, runs your tests and opens a draft PR.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows issue 42 --stop-at draft-pr --authorize']]},
+    {title: 'Read the draft before any CX review', text: 'CX stops as soon as the draft opens. No CX reviewer has checked the fix. You can now look at the calculation and the new test.', screen: 'github', bar: 'my-app · Pull requests',
+      lines: [['title', 'Apply the invoice discount only once #43'], ['state', 'Draft'], ['comment', 'Description', 'Refs #42. Use the discounted order total on the invoice. Add a test for a $50 order with a $10 discount.']]},
+    {title: 'Option B · Wait for review', text: 'For the same issue, use this command instead of option A. A CX reviewer tests the change and CX posts the result on the PR.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows issue 42 --no-merge --authorize']]},
+    {title: 'Check the review before you merge', text: 'CX stops after review and once the required checks pass. The PR stays open for you to merge.', screen: 'github', bar: 'my-app · Pull requests',
+      lines: [['title', 'Apply the invoice discount only once #43'], ['state', 'Open'], ['comment', 'CX review', 'The invoice now shows $40. The new test confirms the discount applies once.'], ['check', 'Invoice tests passed', 'ok']]},
+  ],
+  result: 'You decide when to merge. With option A you get a draft before review. With option B you also get the review and passing checks.',
+  commands: ['cx workflows issue 42 --stop-at draft-pr --authorize', 'cx workflows issue 42 --no-merge --authorize'],
+  tips: ['Keep --authorize in either command. Without a stopping option, CX normally merges the PR and closes the issue.', 'If drafts are unavailable, CX opens a regular PR with a work-in-progress notice. Option A leaves that notice in place.'],
+  links: [['WORKFLOWS.md#what-you-authorize', 'What you authorize']],
+});

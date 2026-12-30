@@ -1,0 +1,20 @@
+addCase({
+  slug: 'switch-the-model', title: 'Use a stronger model for one hard question', area: 'Phone', minutes: 3,
+  situation: 'Two people booked the last seat on the same bus. You want a stronger model to help you understand how it happened.',
+  steps: [
+    {title: 'Check the booking log at your desk', text: 'You already have a conversation about the booking code. Leave it open when you head out.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['me', 'What happened on trip 42?'], ['ai', 'At 09:14:02, requests A and B both read 1 seat left. Both confirmed a booking and wrote 0 seats left.']]},
+    {title: 'Note your current settings', text: 'On your phone, open the same conversation in Discord. Type /model. The private message shows your settings. The names here are examples.', screen: 'discord', bar: 'last-seat',
+      lines: [['you', '/model'], ['bot', 'Current model: Swift. Reasoning effort: Medium.', ['Swift', 'Deep']]]},
+    {title: 'Choose the stronger model', text: 'Pick Deep from the models on your active account. It offers reasoning effort, so choose High. Check the same private message for what CX accepted.', screen: 'discord', bar: 'last-seat',
+      lines: [['you', 'Deep'], ['bot', 'Reasoning effort for Deep', ['Medium', 'High']], ['you', 'High'], ['bot', 'Accepted for the next turn: Deep, High.']]},
+    {title: 'Ask about the last seat', text: 'The new settings apply to this next message. You can refer to the log from your desk.', screen: 'discord', bar: 'last-seat',
+      lines: [['you', 'Why did the count look right after two bookings? How can we prevent this if the requests reach different servers?'], ['bot', 'Both servers read 1 and wrote 0. The second write hid the extra booking. Have the database subtract one only if a seat is left, in a single update. Confirm a booking only if that update changed a row.']]},
+    {title: 'Switch back by hand', text: 'CX keeps your choice for this conversation until you change it. Open /model again. Pick Swift and restore Medium before sending another message.', screen: 'discord', bar: 'last-seat',
+      lines: [['you', '/model'], ['bot', 'Current model: Deep. Reasoning effort: High.', ['Swift', 'Deep']], ['you', 'Swift'], ['bot', 'Reasoning effort for Swift', ['Medium', 'High']], ['you', 'Medium'], ['bot', 'Accepted for the next turn: Swift, Medium.']]},
+  ],
+  result: 'You know why the last seat sold twice. Your next message uses Swift with Medium effort. Your account defaults stayed the same.',
+  commands: ['/model'],
+  tips: ['A reply already in progress continues with its original settings.', 'Switching devices or restarting the bot keeps your choice. If you change settings on your computer, reopen /model to refresh the list.'],
+  links: [['DISCORD.md#work-in-a-conversation', 'Work in a conversation']],
+});

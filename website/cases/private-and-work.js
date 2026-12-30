@@ -1,0 +1,20 @@
+addCase({
+  slug: 'private-and-work', title: 'Keep personal and work settings apart', area: 'Everyday', minutes: 5,
+  situation: 'You fixed a print bug in my-app with your personal Codex account. Now you want to use your work login and settings for the same project.',
+  steps: [
+    {title: 'Name the finished conversation', text: 'Open Sessions with your personal account. Highlight the print fix, press r, type a name and press Enter. Press q to leave the menu.', screen: 'terminal', bar: 'Codex · personal',
+      lines: [['cmd', 'cx --agent codex --account personal ~/projects/my-app resume'], ['out', 'Untitled Session [1a2b3c4d]'], ['dim', 'New name'], ['out', 'Fix blank print preview']]},
+    {title: 'Sign in for work', text: 'On your computer, create a second Codex profile. It starts empty. Run the login command and complete the device login with your work account.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx accounts add --agent codex --account work --auth subscription'], ['cmd', 'cx --agent codex --account work --login']]},
+    {title: 'Find your work settings', text: 'Each account has its own login, settings, plugins and caches. To change only your work settings, edit config.toml in the work profile.', screen: 'files',
+      lines: [['dir', '~/.local/share/cx/data/profiles/codex/', 'Codex profiles'], ['dir', 'personal/home/', 'Personal profile'], ['dir', 'work/home/', 'Work profile'], ['file', 'work/home/config.toml', 'Work settings']]},
+    {title: 'Find the print fix at work', text: 'Open Sessions with your work account. Both Codex accounts share conversations and their names. Highlight the finished conversation and press a to archive it.', screen: 'terminal', bar: 'Codex · work',
+      lines: [['cmd', 'cx --agent codex --account work ~/projects/my-app resume'], ['out', 'Fix blank print preview'], ['dim', 'Press a to archive, then q to leave Sessions.']]},
+    {title: 'Check your personal account', text: 'Open Sessions again with your personal account. Set the Status filter to Archived if needed. Archiving the print fix on one account archives it for both.', screen: 'terminal', bar: 'Codex · personal',
+      lines: [['cmd', 'cx --agent codex --account personal ~/projects/my-app resume'], ['out', 'Status: Archived'], ['out', 'Fix blank print preview']]},
+  ],
+  result: 'Your work settings are separate. The print fix is archived for both accounts. The development environment belongs to my-app, so both accounts can use it.',
+  commands: ['cx accounts add --agent codex --account work --auth subscription', 'cx --agent codex --account work --login', 'cx --agent codex --account work ~/projects/my-app resume', 'cx --agent codex --account personal ~/projects/my-app resume'],
+  tips: ['Switching accounts does not hide conversations. Anyone who can use either Codex account can read the shared history, including archived conversations.'],
+  links: [['ACCOUNTS.md', 'Accounts and Shared History'], ['SESSIONS.md#find-and-manage-a-conversation', 'Find and Manage a Conversation']],
+});

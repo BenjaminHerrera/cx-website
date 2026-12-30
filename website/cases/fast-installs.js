@@ -1,0 +1,20 @@
+addCase({
+  slug: 'fast-installs', title: 'Download packages only once', area: 'Tools', minutes: 4,
+  situation: 'Your shop and reports app use the same chart package. You trust both projects. You also want to try a sample app from an unfamiliar source.',
+  steps: [
+    {title: 'Find the shared cache', text: 'CX keeps package downloads in a folder called the cache. This command shows its location and creates the folder if needed.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx cache path'], ['out', '/home/dev/.local/share/cx/data/cache']]},
+    {title: 'Install the shop packages', text: 'Open the shop in CX. When npm downloads the chart package, it saves a copy in the shared cache.', screen: 'terminal', bar: 'shop',
+      lines: [['cmd', 'cx ~/projects/shop'], ['me', 'Install the packages for the shop with npm.'], ['ai', 'Done. I downloaded and installed chart-kit 2.4.1.']]},
+    {title: 'Reuse the download in reports', text: 'The reports app needs the same version. CX shares the cache by default, so npm can reuse the copy from the shop.', screen: 'terminal', bar: 'reports',
+      lines: [['cmd', 'cx ~/projects/reports'], ['me', 'Install the packages for the reports app with npm.'], ['ai', 'Done. npm used the cached copy of chart-kit 2.4.1.']]},
+    {title: 'Pick a folder for the sample app', text: 'Every project can change the shared cache. For the sample app, choose an empty folder you own. It must not be a symlink or overlap your project, environments or accounts.', screen: 'files', bar: '/home/dev/',
+      lines: [['dir', 'projects/', 'shop, reports and sample-app'], ['dir', 'sample-cache/', 'Empty']]},
+    {title: 'Open the sample with its own cache', text: 'Set CX_CACHE_HOME to check the new path. Use the same setting each time you open the sample app.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'CX_CACHE_HOME="$HOME/sample-cache" cx cache path'], ['out', '/home/dev/sample-cache'], ['cmd', 'CX_CACHE_HOME="$HOME/sample-cache" cx ~/projects/sample-app']]},
+  ],
+  result: 'The shop and reports app share one download of chart-kit. The sample app uses a separate cache.',
+  commands: ['cx cache path', 'CX_CACHE_HOME="$HOME/sample-cache" cx cache path', 'CX_CACHE_HOME="$HOME/sample-cache" cx ~/projects/sample-app'],
+  tips: ['Keep private registry URLs that contain tokens out of the cache.', 'Stop all package installs before you run cx cache clear. It deletes the downloads.'],
+  links: [['USAGE.md#share-package-downloads', 'Package cache']],
+});

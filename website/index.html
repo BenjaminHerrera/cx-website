@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CX tour</title>
+<meta name="claude:search" content="An interactive tour of CX, a tool that runs Codex and Claude Code in a Docker container on your own computer. Visitors click through 51 use cases, use a working copy of the Sessions menu, build a launch command, follow a conversation between phone and computer, and let a project board work itself off. Bold sky blue and mint product site with a shipping container as its picture.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="CX runs Codex and Claude Code in a container on your own computer. Try every feature in your browser.">
+<meta property="og:title" content="CX: Codex and Claude Code in a container">
+<meta property="og:description" content="Try the Sessions menu, the phone link and the self-running project board in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://benjaminherrera.github.io/cx-website/preview.png">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cases.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="band sky top">
+  <nav aria-label="Main">
+    <a class="logo" href="#main" aria-label="CX, top of the page">CX</a>
+    <div class="scroll links">
+      <a href="#usecases">Use cases</a><a href="#contained">Sharing</a><a href="#phone">Phone</a><a href="#board">Issues</a><a href="#servers">Servers</a><a href="#watch">Watching</a><a href="#tools">Tools</a><a href="#all">All features</a>
+    </div>
+    <a class="btn small" href="#install">Install</a>
+  </nav>
+</header>
+<main id="main">
+
+<section class="band sky hero">
+  <div class="intro">
+    <h1>Codex and Claude Code, packed in a container</h1>
+    <p class="lead">CX runs both assistants in Docker on your own computer. They see the project you give them and keep their tools and conversations. They can also take a GitHub issue to a merged pull request while you are away.</p>
+    <p class="row"><a class="btn" href="#install">Install CX</a><a class="btn line" href="https://github.com/BenjaminHerrera/CX">View on GitHub</a></p>
+    <p class="hint">The container holds a working copy of the Sessions menu with sample conversations. Click it and use your keyboard, or tap the keys below it.</p>
+  </div>
+  <div class="box" id="try">
+    <div class="roof" aria-hidden="true"><b>CXU 270 000 0</b><span>22G1</span></div>
+    <div class="wall" aria-hidden="true"></div>
+    <div class="term" id="term" tabindex="0" role="application" aria-label="Sample Sessions menu. Arrow keys move, Enter opens, question mark after Control and right bracket shows help."></div>
+    <div class="wall" aria-hidden="true"></div>
+    <div class="floor" aria-hidden="true"></div>
+    <div class="keys" id="keys"></div>
+  </div>
+  <div class="quay" aria-hidden="true"><i></i></div>
+</section>
+
+<section class="band mint" id="usecases">
+  <h2>51 use cases to click through</h2>
+  <p class="lead">Each one shows a concrete situation step by step, with what you type and what happens.</p>
+  <div class="grid">
+    <a href="usecases.html#first-day">
+      <b>From nothing to your first fixed bug</b>
+      <span>You have a Codex account and a project with a small bug. CX is not installed yet.</span>
+    </a>
+    <a href="usecases.html#leave-the-desk">
+      <b>Leave your desk in the middle of the work</b>
+      <span>The cart shows a delivery fee even when it is empty. You have to leave your desk, but you can finish the fix on your phone.</span>
+    </a>
+    <a href="usecases.html#small-issue">
+      <b>Hand over a small issue</b>
+      <span>The cart in my-app says "1 items". You opened issue #42 to fix the wording and check what shoppers see with 0, 1 or 2 items.</span>
+    </a>
+    <a href="usecases.html#board-over-night">
+      <b>Let CX work through a board overnight</b>
+      <span>Three fixes for the orders page are ready. You want CX to start tonight and leave a bigger change for later.</span>
+    </a>
+    <a href="usecases.html#fix-on-the-server">
+      <b>Turn off debug logging on a server</b>
+      <span>A test left debug logging on for my-app. You want to set the log level back to info on my-server. Sign-in needs a second factor.</span>
+    </a>
+    <a href="usecases.html#wait-for-ci">
+      <b>Let the assistant wait for CI</b>
+      <span>Your pull request adds a CSV export. You want to know how all the automated checks turn out without refreshing GitHub.</span>
+    </a>
+  </div>
+  <a class="btn" href="usecases.html">All use cases</a>
+</section>
+
+<section class="band" id="contained">
+  <h2>The assistant sees what you share, and nothing else</h2>
+  <p class="lead">Switch things on and off. The command, the folders inside the container and what stays outside change with you.</p>
+  <div class="build">
+    <form id="opts" aria-label="Launch options"></form>
+    <div>
+      <div class="cmdline"><pre id="cmd" class="scroll"></pre><button type="button" class="copy" data-copy="cmd">Copy</button></div>
+      <div class="two">
+        <div class="inside"><h3>Inside the container</h3><ul id="tree" class="tree"></ul></div>
+        <div class="outside"><h3>Stays outside</h3><ul id="out" class="tree"></ul></div>
+      </div>
+      <p class="hint" id="optnote"></p>
+    </div>
+  </div>
+</section>
+
+<section class="band sky" id="phone">
+  <h2>Leave your desk and keep the conversation</h2>
+  <p class="lead">Your own private Discord bot runs on your computer and answers only you. Pick a moment and see both screens.</p>
+  <div class="pick scroll" id="scenes" role="group" aria-label="Moments"></div>
+  <div class="devices">
+    <div class="pc"><div class="bar blue" id="pcbar"></div><div class="scr" id="pc"></div></div>
+    <div class="mobile"><div class="chan" id="chan"></div><div class="chat" id="chat"></div><div class="write" aria-hidden="true">Message</div></div>
+  </div>
+  <p class="hint" id="scenenote"></p>
+</section>
+
+<section class="band mint" id="board">
+  <h2>Say it once, and the board works itself off</h2>
+  <p class="lead">“Work on the board one at a time, without my input.” A supervisor on your computer takes one card after another, also when no conversation is open. It runs while you look at it. Now make its life hard.</p>
+  <div class="ctl">
+    <button type="button" class="btn" id="play">Start</button>
+    <label for="max">At the same time <select id="max"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+    <span class="row" role="group" aria-label="Problems">
+      <button type="button" class="btn line" data-do="ask">Ask a question</button><button type="button" class="btn line" data-do="kill">Kill the container</button><button type="button" class="btn line" data-do="limit">Hit the usage limit</button><button type="button" class="btn line" data-do="card">Add a card</button><button type="button" class="btn line" data-do="again">Start over</button>
+    </span>
+  </div>
+  <div class="scroll"><div class="kan" id="kan"></div></div>
+  <div class="under">
+    <div><h3>What you hear in Discord</h3><ol class="log" id="log" aria-live="polite"></ol></div>
+    <div>
+      <h3>What happens to each card</h3>
+      <ol class="path" id="path"></ol>
+      <p>You are only asked about sensitive files, a larger scope, higher limits, expired logins and writes with an unknown result. The other cards go on.</p>
+      <div class="cmdline"><pre class="scroll" id="c1">cx workflows issue 42 --authorize</pre><button type="button" class="copy" data-copy="c1">Copy</button></div>
+      <div class="cmdline"><pre class="scroll" id="c2">cx workflows supervise --board URL --decide --authorize</pre><button type="button" class="copy" data-copy="c2">Copy</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="band night" id="servers">
+  <h2>Work on a server without giving away your keys</h2>
+  <p class="lead">The assistant stays on your computer. You log in yourself, and CX passes its commands to your shell on the server. Two screens, one shortcut apart.</p>
+  <div class="pick" id="screens" role="group" aria-label="Screens"></div>
+  <div class="wide"><div class="bar" id="srvbar"></div><div class="scr" id="srv"></div></div>
+  <div class="three" id="srvfacts"></div>
+</section>
+
+<section class="band" id="watch">
+  <h2>Wait for something without asking again</h2>
+  <p class="lead">cx-watch checks in the background and prints a line only when something changes. The assistant reacts to it instead of spending turns.</p>
+  <div class="pick scroll" id="kinds" role="group" aria-label="What to watch"></div>
+  <div class="cmdline"><pre class="scroll" id="wcmd"></pre><button type="button" class="copy" data-copy="wcmd">Copy</button></div>
+  <ol class="time" id="wlog"></ol>
+</section>
+
+<section class="band sky" id="tools">
+  <h2>Tools, logins and old conversations stay with you</h2>
+  <div class="cards" id="cards"></div>
+</section>
+
+<section class="band" id="all">
+  <h2>Every feature and its command</h2>
+  <p class="find"><label for="q">Search</label><input id="q" type="search" placeholder="phone, Slurm, archive …" autocomplete="off"><span id="hits" aria-live="polite"></span></p>
+  <div class="pick" id="groups" role="group" aria-label="Areas"></div>
+  <div id="list"></div>
+</section>
+
+<section class="band mint" id="install">
+  <h2>Install it in a few minutes</h2>
+  <div class="inst">
+    <div>
+      <h3>Get CX</h3>
+      <div class="cmdline"><pre class="scroll" id="i1">git clone https://github.com/BenjaminHerrera/CX.git
+cd CX
+./install.sh
+export PATH="$HOME/.local/bin:$PATH"
+cx --doctor</pre><button type="button" class="copy" data-copy="i1">Copy</button></div>
+      <h3>Sign in and open a project</h3>
+      <div class="cmdline"><pre class="scroll" id="i2">cx accounts add --agent codex --account personal --auth subscription
+cx --agent codex --account personal --login
+cx /path/to/project</pre><button type="button" class="copy" data-copy="i2">Copy</button></div>
+      <p>For Claude Code, use <code>--agent claude</code>.</p>
+    </div>
+    <div>
+      <h3>What you need</h3>
+      <ul class="plain"><li>Linux or WSL2 with Docker</li><li>Bash 4 and Python 3.11, or newer</li><li>A Codex or Claude account</li></ul>
+      <h3>Good to know</h3>
+      <ul class="plain">
+        <li>A portable edition keeps everything in one folder and needs no installation.</li>
+        <li>Upgrades keep your accounts, conversations and tools.</li>
+        <li>CX does not lift the limits of your accounts and does not turn a Codex conversation into a Claude one.</li>
+        <li>Messages in Discord are stored by Discord. Add only projects that may leave your computer.</li>
+      </ul>
+      <p class="row"><a class="btn" href="https://github.com/BenjaminHerrera/CX/releases/latest">Latest release</a><a class="btn line" href="https://github.com/BenjaminHerrera/CX/wiki">Read the handbook</a></p>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="band night">
+  <p>CX is free software under the <a href="https://github.com/BenjaminHerrera/CX/blob/main/LICENSE">MIT License</a>. It is an independent project. Codex is a product of OpenAI, Claude Code of Anthropic.</p>
+  <p>The demos on this page run in your browser with sample data. Nothing is sent anywhere. <a href="https://github.com/BenjaminHerrera/CX/issues/new/choose">Report a problem</a> · <a href="https://github.com/BenjaminHerrera/CX/blob/main/CHANGELOG.md">Changelog</a></p>
+</footer>
+<script src="motion.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

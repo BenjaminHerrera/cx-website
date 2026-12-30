@@ -1,0 +1,20 @@
+addCase({
+  slug: 'safe-upgrade', title: 'Upgrade without losing anything', area: 'Everyday', minutes: 15,
+  situation: 'You installed CX from a Git checkout. You want to upgrade to 2.7.0, but an issue workflow is still working on the invoice total in my-app.',
+  steps: [
+    {title: 'Let the invoice fix finish', text: 'Each issue workflow keeps the CX version it started with. Wait for this workflow and any others to finish. Then exit every CX session before you copy anything.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx --version'], ['out', 'cx 2.6.3'], ['dim', 'Closing CX alone can leave a workflow running in the background.']]},
+    {title: 'Make a private backup', text: 'Copy these three folders in full. Choose a backup location only you can access and set your backup tool to keep file permissions. The copies include your logins.', screen: 'files',
+      lines: [['dir', '~/.local/share/cx/data/', 'Accounts, conversations and session names'], ['dir', '~/.local/share/cx/environments/', 'Development environments and workflow records'], ['dir', '~/.local/share/cx/config/', 'Your CX settings']]},
+    {title: 'Include your project and shared files', text: 'Back up my-app and the files you shared from other folders. If you use Slurm, include its settings too. For remote files, make a backup on the server.', screen: 'files',
+      lines: [['dir', '~/projects/my-app/', 'Invoice code and tests'], ['dir', '~/shared/invoices/', 'Sample invoices'], ['file', '~/.config/cx/slurm-servers.json', 'Slurm settings for each server']]},
+    {title: 'Update the checkout and install', text: 'Open your CX Git checkout. Switch to main and pull the changes. The installer replaces the program and rebuilds the Docker image.', screen: 'terminal', bar: 'Your computer · ~/CX',
+      lines: [['cmd', 'git switch main'], ['cmd', 'git pull --ff-only'], ['cmd', './install.sh']]},
+    {title: 'Check the new installation', text: 'Look for version 2.7.0. Run the installation checks and review the results before you start a new CX session.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx --version'], ['out', 'cx 2.7.0'], ['cmd', 'cx --doctor']]},
+  ],
+  result: 'CX now reports version 2.7.0. Your project, accounts, conversations and environments stay in place, and you have a private backup.',
+  commands: ['git switch main', 'git pull --ff-only', './install.sh', 'cx --version', 'cx --doctor'],
+  tips: ['The paths shown are defaults. If you moved your CX data, environments, configuration or Slurm settings, back up the locations you chose.', 'If you installed with --prefix, use the same prefix again.', 'The installer saves a copy of the previous program. That copy contains none of your data.'],
+  links: [['UPGRADING.md#keep-the-right-data', 'Back Up Your Data'], ['UPGRADING.md#update-from-an-earlier-cx-checkout', 'Upgrade to 2.7.0']],
+});

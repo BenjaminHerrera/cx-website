@@ -1,0 +1,20 @@
+addCase({
+  slug: 'board-over-night', title: 'Let CX work through a board overnight', area: 'Automation', minutes: 2,
+  situation: 'Three fixes for the orders page are ready. You want CX to start tonight and leave a bigger change for later.',
+  steps: [
+    {title: 'Check the board at 8 pm', text: 'All four issues belong to my-app. The three fixes are in Todo. The new calendar is still in Backlog.', screen: 'board',
+      lines: [['col', 'Backlog', ['#43 Add a delivery calendar']], ['col', 'Todo', ['#40 Fix the order count', '#41 Show missing totals', '#42 Keep filters after refresh']], ['col', 'In Progress', []], ['col', 'Done', []]]},
+    {title: 'Send one sentence', text: 'In your CX session for my-app, include the board address and say that you want the work to continue without you.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['me', 'Work on the board https://github.com/users/me/projects/4 automatically, without my input.']]},
+    {title: 'See which cards CX took', text: 'The assistant hands the queue to a supervisor on your computer and ends its turn. You can close the conversation.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['ai', 'I started the queue on your computer. It took three issues from Todo in board order: #40, #41 and #42.'], ['ai', 'I left #43 in Backlog. An assistant will answer ordinary questions.']]},
+    {title: 'Two fixes are underway at 9 pm', text: 'The conversation is closed. CX works on two issues at a time by default. When one finishes, there is room for #42.', screen: 'board',
+      lines: [['col', 'Backlog', ['#43 Add a delivery calendar']], ['col', 'Todo', ['#42 Keep filters after refresh']], ['col', 'In Progress', ['#40 Fix the order count', '#41 Show missing totals']], ['col', 'Done', []]]},
+    {title: 'Check the same board at 8 am', text: 'All three fixes are merged, and their issues are closed. The calendar stayed where you left it.', screen: 'board',
+      lines: [['col', 'Backlog', ['#43 Add a delivery calendar']], ['col', 'Todo', []], ['col', 'In Progress', []], ['col', 'Done', ['#40 Fix the order count', '#41 Show missing totals', '#42 Keep filters after refresh']]]},
+  ],
+  result: 'Three fixes are done, and you slept through all of them. Discord has a message for each finished issue.',
+  commands: ['cx workflows supervision-status'],
+  tips: ['Your GitHub token needs access to projects.', 'Move a waiting card to Backlog to put it on hold.', 'CX still needs you for sensitive files or an expired login. Other issues can keep going.'],
+  links: [['WORKFLOWS.md#keep-a-queue-moving', 'Keep a Queue Moving']],
+});

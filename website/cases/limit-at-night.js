@@ -1,0 +1,20 @@
+addCase({
+  slug: 'limit-at-night', title: 'Reach the usage limit at night', area: 'Automation', minutes: 2,
+  situation: 'Before bed, you queue two fixes for my-app. The invoice total is wrong and the print button is missing. Your Discord bot is running.',
+  steps: [
+    {title: 'Start one fix at a time', text: 'Start a supervised queue on your computer. CX starts with the invoice total. The print button can wait.', screen: 'terminal', bar: 'my-app · 11 pm',
+      lines: [['cmd', 'cx workflows supervise 40 41 --max-active 1 --authorize'], ['out', '#40  Fix the invoice total  ·  working'], ['out', '#41  Restore the print button  ·  queued']]},
+    {title: 'The account hits its limit', text: 'At midnight, #40 stops. The supervisor starts nothing new, because the other issue uses the same account. It tells you once, and you do not have to do anything.', screen: 'discord', bar: '🔒-workflows · Midnight',
+      lines: [['bot', '#40 has stopped at the usage limit of the account. CX tries again at 00:30, and then every two hours. You do not need to do anything.']]},
+    {title: 'The supervisor tries again', text: 'It tries after 30 minutes and after another hour. The limit still applies both times. Your phone stays quiet, because nothing has changed for you.', screen: 'terminal', bar: 'my-app · 2 am',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', '#40  Fix the invoice total  ·  usage limit'], ['out', '#41  Restore the print button  ·  waits for the usage limit of the account']]},
+    {title: 'The wait gets longer', text: 'From now on, the supervisor tries every two hours. The limit resets at 3 am, so the try at 3:30 am works. CX continues #40 where it stopped.', screen: 'discord', bar: '🔒-workflows · 4 am',
+      lines: [['bot', '✅ Issue #40: Finished']]},
+    {title: 'Check both fixes over breakfast', text: 'Once #40 finished, the print button got its turn. In the morning, you check the queue on your computer.', screen: 'terminal', bar: 'my-app · 7 am',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', '#40  Fix the invoice total  ·  done'], ['out', '#41  Restore the print button  ·  done']]},
+  ],
+  result: 'Both fixes finished overnight. The supervisor waited for the same account to become available again.',
+  commands: ['cx workflows supervise 40 41 --max-active 1 --authorize', 'cx workflows supervision-status'],
+  tips: ['A single workflow without a queue stays stopped. Recover it yourself when the limit is over.', 'Without the Discord bot, look for notices in cx workflows supervision-status.'],
+  links: [['WORKFLOWS.md#keep-a-queue-moving', 'Keep a Queue Moving'], ['WORKFLOWS-REFERENCE.md#supervision', 'Supervision']],
+});

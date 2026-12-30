@@ -1,0 +1,22 @@
+addCase({
+  slug: 'share-a-dataset', title: 'Analyse measurements outside your project', area: 'Everyday', minutes: 3,
+  situation: 'You keep daily rain readings next to your garden project. You want a rainfall report in the project without moving the readings.',
+  steps: [
+    {title: 'Check the two folders', text: 'Each file holds one day of rainfall in millimetres. The measurements folder sits alongside the garden folder.', screen: 'files', bar: 'Your computer',
+      lines: [['dir', '~/projects/garden/', 'Your project'], ['dir', '~/projects/measurements/', 'Daily rainfall'], ['file', 'may-01.txt', '4 mm'], ['file', 'may-02.txt', '9 mm'], ['file', 'may-03.txt', '2 mm']]},
+    {title: 'Share the measurements', text: 'Start CX with --add-dir. CX reads the path from the project folder, so ../measurements points to the folder beside garden.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx ~/projects/garden --add-dir ../measurements']]},
+    {title: 'Find the readings in CX', text: 'The session starts in /workspace. Your project appears under main and the extra folder appears under cx-external.', screen: 'files', bar: 'Inside CX',
+      lines: [['dir', '/workspace/main/', 'Garden project'], ['dir', '/workspace/cx-external/measurements/', 'Daily rainfall']]},
+    {title: 'Ask for a rainfall report', text: 'Tell the assistant what to calculate and where to save the report.', screen: 'terminal', bar: 'CX · garden',
+      lines: [['me', 'Read the files in cx-external/measurements. Leave them unchanged. Write the total rainfall, daily average and wettest day to main/rainfall.md.'], ['ai', 'I saved the report in main/rainfall.md. The three readings are unchanged.']]},
+    {title: 'Read the report', text: 'Ask the assistant to show the saved report.', screen: 'terminal', bar: 'CX · garden',
+      lines: [['me', 'Show me main/rainfall.md.'], ['ai', '# Rainfall for May 1 to 3'], ['out', 'Total rainfall: 15 mm'], ['out', 'Daily average: 5 mm'], ['out', 'Wettest day: May 2 (9 mm)']]},
+    {title: 'Find the file on your computer', text: 'Files saved in /workspace/main appear in your project.', screen: 'files', bar: 'Your computer',
+      lines: [['dir', '~/projects/garden/', 'Your project'], ['file', 'rainfall.md', 'Rainfall for May 1 to 3']]},
+  ],
+  result: 'The report is in ~/projects/garden/rainfall.md. The original readings stay in ~/projects/measurements.',
+  commands: ['cx ~/projects/garden --add-dir ../measurements'],
+  tips: ['Folders shared with --add-dir are writable. Changes affect the original files. Share a copy if you need to protect the originals.', 'Keep secrets outside the folders you share.'],
+  links: [['WORKSPACES.md', 'Workspaces and Environments']],
+});

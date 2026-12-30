@@ -1,0 +1,22 @@
+addCase({
+  slug: 'tidy-up', title: 'Tidy up a hundred conversations', area: 'Everyday', minutes: 4,
+  situation: 'You have a hundred conversations. Two are about invoices in my-app. You want to keep the tax fix and remove an old test run.',
+  steps: [
+    {title: 'Find both conversations', text: 'Choose your account to open Sessions. Press / and type invoice to narrow the list to two names.', screen: 'terminal', bar: 'Sessions · my-app',
+      lines: [['cmd', 'cx ~/projects/my-app'], ['out', 'Search  invoice'], ['out', '› Invoice fix'], ['out', 'Invoice test run']]},
+    {title: 'Give the fix a clearer name', text: 'Press Esc to leave the search field. Select Invoice fix with the arrow keys. Press r, then Ctrl-U to clear the old name. Type the new name and press Enter to save it.', screen: 'terminal', bar: 'Sessions · Rename',
+      lines: [['out', 'Invoice tax rounding'], ['dim', 'Enter to save · Esc to cancel']]},
+    {title: 'Put the finished work away', text: 'The tax fix is done and the conversation has stopped. Select it and press a to archive it. It leaves the Active list, but you can still get it back.', screen: 'terminal', bar: 'Sessions · my-app',
+      lines: [['out', 'Status  Active'], ['out', '› Invoice test run']]},
+    {title: 'Check a new invoice', text: 'A week later, a new invoice is off by one cent. You want to see how you handled rounding last time.', screen: 'files',
+      lines: [['dir', 'my-app/', 'Project'], ['file', 'invoice.csv', 'Tax charged $2.35'], ['file', 'invoice.test.js', 'Expected tax $2.34']]},
+    {title: 'Bring back the tax fix', text: 'Open Sessions again. Press Tab until you reach Status. Use Left or Right to choose Archived. Select Invoice tax rounding and press u to restore it.', screen: 'terminal', bar: 'Sessions · my-app',
+      lines: [['cmd', 'cx ~/projects/my-app'], ['out', 'Status  Archived'], ['out', '› Invoice tax rounding']]},
+    {title: 'Delete the old test run', text: 'Set Status back to Active. Select the stopped Invoice test run and press d. Review what CX lists. Only the test run is listed, so press y to confirm. If anything looks wrong, press n or Esc to cancel.', screen: 'terminal', bar: 'Sessions · my-app',
+      lines: [['out', 'Status  Active'], ['out', 'Invoice tax rounding'], ['out', '› Invoice test run'], ['dim', 'Codex · 01950ea3-4b62-70de-924f-bac4012c3055']]},
+  ],
+  result: 'Invoice tax rounding is back in the Active list. The test run is gone. Select the tax fix and press Enter to pick up where you left off.',
+  commands: ['cx ~/projects/my-app'],
+  tips: ['Search checks names, projects, assistants and IDs. It skips the chat text.', 'Deletion is permanent and affects every account of that assistant. If two names match, check the assistant and the full ID at the bottom of the screen.'],
+  links: [['SESSIONS.md#find-and-manage-a-conversation', 'Sessions menu keys'], ['SESSIONS.md#archive-and-restore', 'Archive and restore'], ['SESSIONS.md#rename-or-delete', 'Rename or delete']],
+});

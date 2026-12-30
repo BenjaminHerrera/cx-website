@@ -1,0 +1,20 @@
+addCase({
+  slug: 'left-running', title: 'Clean up a forgotten test database', area: 'Automation', minutes: 3,
+  situation: 'The tests for my-app passed. The workflow is paused, but you suspect the finished test step left its database running.',
+  steps: [
+    {title: 'Find the paused workflow', text: 'On your computer, find the task for issue 42 and copy its full workflow ID.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows list --json'], ['dim', 'Summary: issue-42 · paused'], ['dim', 'Workflow ID: 6c4913ba-83ab-4c50-a315-03a92f513908']]},
+    {title: 'List what the step left running', text: 'CX looks inside this workflow’s container for processes with its marker and their children. This command only lists them.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows leftovers 6c4913ba-83ab-4c50-a315-03a92f513908'], ['out', '[{"pid":482,"name":"test-db"},{"pid":487,"name":"test-db-writer"}]']]},
+    {title: 'Check both names before you stop them', text: 'Compare the list with the test setup in your project. Both processes belong to the temporary database.', screen: 'files', bar: 'my-app · tests',
+      lines: [['file', 'setup.sh', 'Starts test-db for the test suite'], ['file', 'test-db.conf', 'Writer process: test-db-writer']]},
+    {title: 'Stop the leftover processes', text: 'Use the same workflow ID and authorize the stop. CX asks the processes to exit, waits 10 seconds and ends any that remain.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['cmd', 'cx workflows leftovers 6c4913ba-83ab-4c50-a315-03a92f513908 --stop --authorize']]},
+    {title: 'Check the result for each process', text: 'Match both process IDs to the earlier list. Check that the database and its writer are both gone.', screen: 'terminal', bar: 'Your computer · my-app',
+      lines: [['out', '[{"pid":482,"name":"test-db","gone":true},{"pid":487,"name":"test-db-writer","gone":true}]']]},
+  ],
+  result: 'The test database and its writer have stopped. The workflow journal keeps the result for each process.',
+  commands: ['cx workflows list --json', 'cx workflows leftovers 6c4913ba-83ab-4c50-a315-03a92f513908', 'cx workflows leftovers 6c4913ba-83ab-4c50-a315-03a92f513908 --stop --authorize'],
+  tips: ['Other containers cannot see these processes. A missing process ID there tells you nothing about this workflow.', 'The leftovers command leaves running and interrupted steps alone. For an interrupted step, use recover with --stop-leftovers.'],
+  links: [['WORKFLOWS-REFERENCE.md#leftover-processes', 'Leftover Processes']],
+});

@@ -1,0 +1,20 @@
+addCase({
+  slug: 'cluster-from-the-phone', title: 'Check a training run from your phone', area: 'Servers', minutes: 3,
+  situation: 'You want to start a training run before lunch and check its progress while you are out. Your CX Discord bot is already running.',
+  steps: [
+    {title: 'Connect at your desk', text: 'Sign in on the SSH screen on your computer. Open your saved training conversation in Sessions.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx ~/projects/my-app --ssh my-server --remote-dir /remote/projects/my-app'], ['out', 'user@my-server:/remote/projects/my-app$']]},
+    {title: 'Start training on the server', text: 'Ask for the remote command ID so you can check this run later.', screen: 'terminal', bar: 'Codex · my-app',
+      lines: [['me', 'Run train.py on my-server and tell me the command ID.'], ['ai', 'Remote command 42 is running in /remote/projects/my-app.'], ['out', 'Epoch 1/20 · loss 0.84']]},
+    {title: 'Write in the channel and take over', text: 'Write in the conversation channel on your phone. This joins the open session. Review the card for local workflows that would stop. Tap Take over for phone-only use.', screen: 'discord', bar: 'train-my-model',
+      lines: [['you', 'Remind me which command we started.'], ['bot', 'Joined', ['Take over']], ['bot', 'Command 42 is the training run on my-server.']]},
+    {title: 'Leave the terminal open', text: 'Your computer now shows PHONE. The same SSH shell stays connected, with its working directory and remote command IDs intact.', screen: 'terminal', bar: 'Your computer',
+      lines: [['out', 'PHONE']]},
+    {title: 'Check the run at lunch', text: 'Use the original ID. The command might have finished while you switched, so check it before starting another run.', screen: 'discord', bar: 'train-my-model',
+      lines: [['you', 'Check remote command 42. What is the latest epoch?'], ['bot', 'Command 42 is still running on my-server. The latest output is Epoch 8/20 · loss 0.36.']]},
+  ],
+  result: 'You can see that training reached epoch 8 of 20. You checked the same run without restarting it.',
+  commands: ['cx ~/projects/my-app --ssh my-server --remote-dir /remote/projects/my-app'],
+  tips: ['Take over stops local assistant background tasks and watches. It also discards unsent terminal drafts.', 'Enter SSH passwords and verification codes only on the SSH screen on your computer.', 'Back at your desk, wait for the reply to finish. Press Enter on the PHONE screen to return.'],
+  links: [['SSH.md', 'Connect to a server'], ['DISCORD.md', 'CX on your phone']],
+});

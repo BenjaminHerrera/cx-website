@@ -1,0 +1,10 @@
+name: Check Website
+on:
+  pull_request:
+jobs:
+  check:
+    name: Check Website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test.js

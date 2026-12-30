@@ -1,0 +1,20 @@
+addCase({
+  slug: 'wait-for-ci', title: 'Let the assistant wait for CI', area: 'Watching', minutes: 5,
+  situation: 'Your pull request adds a CSV export. You want to know how all the automated checks turn out without refreshing GitHub.',
+  steps: [
+    {title: 'Ask for the final result', text: 'Give the assistant the repository name and pull request number.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['me', 'Watch PR #42 in my-team/my-app. Tell me when CI finishes and which checks failed.'], ['ai', 'I’ll wait for all the checks to finish.']]},
+    {title: 'The assistant starts the watch', text: 'The assistant runs cx-watch inside CX. The first line gives the current state. After that, the watch stays quiet until something changes.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['cmd', 'cx-watch github --repo my-team/my-app --pr 42 --until-ci done'], ['ai', 'CI is running on PR #42.']]},
+    {title: 'One check fails early', text: 'The export tests have failed, but the build is still running. The assistant keeps waiting.', screen: 'github',
+      lines: [['title', 'Add CSV export #42'], ['state', 'Open'], ['check', 'Export tests · Failed', 'bad'], ['check', 'Build · In progress', 'run']]},
+    {title: 'The last check finishes', text: 'The build passes. With --until-ci done, the watch ends now even though the pull request is still open.', screen: 'github',
+      lines: [['title', 'Add CSV export #42'], ['state', 'Open'], ['check', 'Export tests · Failed', 'bad'], ['check', 'Build · Passed', 'ok']]},
+    {title: 'Read the result', text: 'The assistant reports both results in the same conversation.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['ai', 'Both checks finished on PR #42. The build passed, but the export tests failed.']]},
+  ],
+  result: 'You know which check to investigate and that no other checks are still running.',
+  commands: ['cx-watch github --repo my-team/my-app --pr 42 --until-ci done'],
+  tips: ['Keep the conversation open. A watch cannot wake a closed conversation.', 'The assistant can respond automatically only if it can monitor background output. Otherwise, ask it to check.'],
+  links: [['WATCH.md#follow-a-pull-request-and-ci', 'Follow a pull request and CI'], ['WATCH.md#read-the-output', 'Read the output']],
+});

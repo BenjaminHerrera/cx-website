@@ -1,0 +1,20 @@
+addCase({
+  slug: 'only-if-new', title: 'Hear when a long export finishes', area: 'Phone', minutes: 2,
+  situation: 'Your monthly export takes hours. You want a Discord notification when the file is ready, but the hourly updates can wait.',
+  steps: [
+    {title: 'Check the export at your desk', text: 'The export runs in the background. Ask the assistant to check its status once.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['me', 'How is the monthly export going?'], ['ai', 'Export 42 is still running. The last entry in export.log says it started at 9:00.']]},
+    {title: 'Set an hourly check', text: 'Open the same conversation in Discord. Use /timer to send the assistant a question every hour.', screen: 'discord', bar: 'monthly-export',
+      lines: [['you', '/timer when: every hour text: Check export.log to see if export 42 is done.']]},
+    {title: 'Choose when to hear from Discord', text: 'By default, Discord notifies you after every run. Choose “Only if there is something new”. The assistant decides what is new.', screen: 'discord', bar: 'monthly-export',
+      lines: [['bot', 'Notifications', ['Only if there is something new']]]},
+    {title: 'The first check stays quiet', text: 'An hour later, the log still shows the same entry. The assistant replies NOTHING NEW. Discord sends no notification.', screen: 'discord', bar: 'monthly-export',
+      lines: [['quiet', 'NOTHING NEW']]},
+    {title: 'Get the news on your phone', text: 'At the next check, the assistant finds a new entry. Discord notifies you that the file is ready.', screen: 'discord', bar: 'monthly-export',
+      lines: [['bot', 'Export 42 finished at 10:48. The file is ready in reports/monthly.csv.']]},
+  ],
+  result: 'You know where to find the finished report. Your phone stayed quiet while the export was running.',
+  commands: ['/timer when: every hour text: Check export.log to see if export 42 is done.', '/timer'],
+  tips: ['Use /timer in the same conversation to pause or delete the timer after the export finishes. Even silent checks use your account limits.', 'If the assistant is busy or waiting for your answer, CX skips that hourly check.'],
+  links: [['DISCORD.md#timers', 'Timers in Discord']],
+});

@@ -1,0 +1,20 @@
+addCase({
+  slug: 'python-that-stays', title: 'Install Python once', area: 'Tools', minutes: 5,
+  situation: 'You run a sales report each morning in my-app. The script needs Python 3.12.',
+  steps: [
+    {title: 'Find the report', text: 'Your project has a script and a file of daily sales. You want Python ready each time you open this project.', screen: 'files',
+      lines: [['dir', '~/projects/my-app/', 'Your project'], ['file', 'report.py', 'Reads sales.csv and prints the total'], ['file', 'sales.csv', 'Daily sales']]},
+    {title: 'Create the tools environment', text: 'Open a CX shell from the project folder. Ask Micromamba to create an environment called tools with Python 3.12.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cd ~/projects/my-app'], ['cmd', 'cx --shell'], ['cmd', 'micromamba create -y -n tools -c conda-forge python=3.12']]},
+    {title: 'Select tools for my-app', text: 'CX remembers your choice for this project. Check the selected name with cx-env active.', screen: 'terminal', bar: 'CX shell · my-app',
+      lines: [['cmd', 'cx-env use tools'], ['cmd', 'cx-env active'], ['out', 'tools']]},
+    {title: 'Check Python in this shell', text: 'cx-env use leaves this shell’s PATH unchanged. Use cx-env run to check Python in tools right away. Then close the shell.', screen: 'terminal', bar: 'CX shell · my-app',
+      lines: [['cmd', 'cx-env run -- python --version'], ['out', 'Python 3.12.10'], ['cmd', 'exit']]},
+    {title: 'Run the report the next morning', text: 'Open a new CX shell in the same project. This time tools is on PATH, so you can run Python directly.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cd ~/projects/my-app'], ['cmd', 'cx --shell'], ['cmd', 'python --version'], ['out', 'Python 3.12.10'], ['cmd', 'cd /workspace/main'], ['cmd', 'python report.py'], ['out', 'Total sales: $842.50']]},
+  ],
+  result: 'The report runs with the same Python 3.12 you installed yesterday. No reinstall is needed.',
+  commands: ['cx --shell', 'micromamba create -y -n tools -c conda-forge python=3.12', 'cx-env use tools', 'cx-env active', 'cx-env run -- python --version', 'cd /workspace/main && python report.py'],
+  tips: ['Keep packages out of Micromamba’s base environment. Use a named environment like tools.', 'If a new session uses a different environment, check CX_ENV_NAME on your computer. It overrides the saved choice for that launch.'],
+  links: [['WORKSPACES.md#keep-development-tools-between-sessions', 'Keep tools between sessions'], ['USAGE.md#environments', 'Environment commands']],
+});

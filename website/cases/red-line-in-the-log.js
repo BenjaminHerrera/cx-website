@@ -1,0 +1,22 @@
+addCase({
+  slug: 'red-line-in-the-log', title: 'Catch the first error in a log', area: 'Watching', minutes: 15,
+  situation: 'Your build on my-server writes hundreds of lines to build.log. You want the first new error and a warning if CX loses access to the log.',
+  steps: [
+    {title: 'Find the build log', text: 'The log still contains an error from yesterday. Today’s build has just started.', screen: 'files',
+      lines: [['dir', '/remote/project/', 'my-server'], ['file', 'build.log', '09:00 INFO Building my-app']]},
+    {title: 'Watch for new errors', text: 'Run this inside CX. The baseline shows the current file state. The watch will also warn you if checks keep failing for 600 seconds.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['cmd', "cx-watch file --host my-server --path /remote/project/build.log --grep 'ERROR' --alert-after 600"], ['out', 'baseline  exists /remote/project/build.log']]},
+    {title: 'Read the first match', text: 'The build adds progress messages and then an error. Only new lines that match ERROR pass through --grep. The watch keeps running.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['out', 'line  09:02 ERROR Missing file: icons/menu.svg']]},
+    {title: 'Spot a failed check', text: 'At 09:03 my-server refuses the connection. CX prints a warning and tries again. The same failure with unchanged output produces no new change event.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['out', 'warn  my-server: Connection refused']]},
+    {title: 'Notice the ten-minute warning', text: 'At 09:13 the checks have failed for ten minutes. The failing event tells you how long CX has been unable to read the log.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['out', 'failing  Since 09:03 · 21 failed checks · last success 09:02:30']]},
+    {title: 'See when checks work again', text: 'The server accepts connections again. You can now look for the missing icon. The recovered event only tells you that CX can check the log again.', screen: 'terminal', bar: 'CX · my-app',
+      lines: [['out', 'recovered  File check succeeded on my-server']]},
+  ],
+  result: 'You know which file the build could not find and when CX lost access to the log.',
+  commands: ["cx-watch file --host my-server --path /remote/project/build.log --grep 'ERROR' --alert-after 600"],
+  tips: ['A file check reads at most 128 KiB of new text at a time. Very long lines can be split or missed.', 'Restart the watch with the same arguments to avoid repeating old events.'],
+  links: [['WATCH.md#wait-for-a-file-or-command', 'Watch a file'], ['WATCH.md#read-the-output', 'Read the events']],
+});
