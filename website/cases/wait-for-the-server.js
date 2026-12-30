@@ -1,0 +1,20 @@
+addCase({
+  slug: 'wait-for-the-server', title: 'Wait for a fix in another repository', area: 'Issues', minutes: 2,
+  situation: 'The order page needs a new answer from the server. The server is another repository, and its fix is not finished yet. You do not want to watch it.',
+  steps: [
+    {title: 'Write down what the page needs', text: 'Put the dependency in the issue of the web app. The number belongs to the repository me/server.', screen: 'github',
+      lines: [['title', '#39 Show the delivery date'], ['comment', 'Description', 'Depends on me/server#12. Show the date below the order number.']]},
+    {title: 'Start the queue anyway', text: 'You do not have to wait with the start. The other issues do not depend on the server.', screen: 'terminal', bar: 'Codex · personal · web',
+      lines: [['me', 'Do #37, #38 and #39 without my input.'], ['ai', 'I started the queue with 3 issues. #39 waits for me/server#12.']]},
+    {title: 'Ask why one issue is waiting', text: 'CX names the issue in the other repository. It looks again every few minutes.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', '#37  done'], ['out', '#38  working'], ['out', '#39  pending  waits for me/server#12, which is still open and not part of this queue']]},
+    {title: 'The server is ready', text: 'A colleague merges the fix and closes the issue. You do nothing.', screen: 'github',
+      lines: [['title', '#12 Return the delivery date'], ['state', 'Closed']]},
+    {title: 'The page follows by itself', text: 'CX notices that the issue is closed and starts #39. The message arrives in the channel of your session.', screen: 'discord',
+      lines: [['bot', '✅ Issue #39: Finished']]},
+  ],
+  result: 'The page was built as soon as the server was ready, without a reminder and without a timer.',
+  commands: ['cx workflows supervise 37 38 39 --decide --authorize', 'cx workflows supervision-status'],
+  tips: ['Your GitHub token must be able to read the other repository. If it cannot, CX says so and waits.', 'To lift the wait, close the other issue or take the line out of the text.'],
+  links: [['WORKFLOWS.md#keep-a-queue-moving', 'Keep a queue moving'], ['WORKFLOWS.md#github-token-permissions', 'GitHub token permissions']],
+});

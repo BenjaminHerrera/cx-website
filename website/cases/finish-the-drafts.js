@@ -1,0 +1,20 @@
+addCase({
+  slug: 'finish-the-drafts', title: 'Finish what was already started', area: 'Automation', minutes: 3,
+  situation: 'Your board has three issues. Someone already began the login in a draft pull request. You want CX to finish it first and then do the rest.',
+  steps: [
+    {title: 'Look at the board', text: 'The login has the draft pull request #80 with two commits. The other two issues are untouched.', screen: 'board',
+      lines: [['col', 'Todo', ['#35 Add a login page', '#38 Remember the user', '#39 Add a logout button']], ['col', 'In Progress', []], ['col', 'Done', []]]},
+    {title: 'Check that the draft names its issue', text: 'CX finds the pull request because its text says Refs #35. It does not continue one that says Closes #35.', screen: 'github',
+      lines: [['title', '#80 Add the login page'], ['state', 'Draft'], ['comment', 'Description', 'Refs #35. The form is there. The error messages are missing.']]},
+    {title: 'Send one sentence', text: 'Say that the existing work counts. CX then builds on the latest commit instead of starting again.', screen: 'terminal', bar: 'Codex · personal · my-app',
+      lines: [['me', 'Work on the board https://github.com/users/me/projects/4 automatically, one at a time, without my input. Continue the existing drafts.'], ['ai', 'I started the queue with 3 issues. #35 continues pull request #80 and comes first.']]},
+    {title: 'Read what CX did with the draft', text: 'The branch and the number stay the same. CX reviewed the whole pull request, also the part that was there before.', screen: 'github',
+      lines: [['title', '#80 Add the login page'], ['state', 'Merged'], ['comment', 'Description', 'Refs #35. The form is there. The error messages are missing.'], ['check', 'Login tests passed', 'ok']]},
+    {title: 'Find the rest done as well', text: 'The other two issues followed one after the other. Nobody had to say that the next one can start.', screen: 'board',
+      lines: [['col', 'Todo', []], ['col', 'In Progress', []], ['col', 'Done', ['#35 Add a login page', '#38 Remember the user', '#39 Add a logout button']]]},
+  ],
+  result: 'The draft was finished instead of done twice, and the queue did the rest on its own.',
+  commands: ['cx workflows supervise --board https://github.com/users/me/projects/4 --max-active 1 --continue-drafts --decide --authorize'],
+  tips: ['Without your word, CX does not touch the draft. It leaves the issue out and tells you which pull request exists.', 'If the text names no issue, name the pair yourself: --draft 35=80.', 'CX never continues a pull request from a fork.'],
+  links: [['WORKFLOWS.md#existing-pull-requests', 'Existing pull requests'], ['WORKFLOWS.md#keep-a-queue-moving', 'Keep a queue moving']],
+});

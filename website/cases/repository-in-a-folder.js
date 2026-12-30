@@ -1,0 +1,20 @@
+addCase({
+  slug: 'repository-in-a-folder', title: 'Two repositories in one folder', area: 'Automation', minutes: 3,
+  situation: 'Your folder shop contains the web app and its server as two repositories. You want CX to work on the board of the web app and still see the server.',
+  steps: [
+    {title: 'Look at the folder', text: 'The folder itself is not a repository. The two repositories are one level below it.', screen: 'files',
+      lines: [['dir', '~/projects/shop/', 'The folder that you open'], ['dir', 'web/', 'Repository of the web app'], ['dir', 'server/', 'Repository of the server']]},
+    {title: 'Open the whole folder', text: 'The assistant sees both repositories. That helps when a page needs to know what the server answers.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx ~/projects/shop']]},
+    {title: 'Say which repository you mean', text: 'The assistant changes to that folder and starts the queue there. CX uses the repository in which the command runs.', screen: 'terminal', bar: 'Claude Code · personal · shop',
+      lines: [['me', 'Work on the issues of the web app on my board https://github.com/users/me/projects/4 without my input.'], ['ai', 'I started the queue for web with 4 issues. The board also has 2 issues of the server. This queue leaves them out.']]},
+    {title: 'Give the server its own queue', text: 'Each repository gets a queue of its own, also from the same board. Equal issue numbers do not get mixed up.', screen: 'terminal', bar: 'Claude Code · personal · shop',
+      lines: [['me', 'Do the issues of the server as well.'], ['ai', 'I started a second queue for server with 2 issues.']]},
+    {title: 'See both queues', text: 'The status names the repository of each queue.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', 'Queue 3fa91c20 · shop · repository web · supervised'], ['out', 'Queue 81d02b7e · shop · repository server · supervised']]},
+  ],
+  result: 'Both repositories move forward from one board, and every worker sees the whole folder.',
+  commands: ['cx ~/projects/shop', 'cx workflows supervise --board https://github.com/users/me/projects/4 --project ~/projects/shop --repository web --authorize', 'cx workflows supervision-status'],
+  tips: ['If there is no repository at that place, CX lists those below it and starts nothing.', 'The repository can be several levels down, or in a folder that you added with --add-dir.'],
+  links: [['WORKFLOWS.md#several-repositories', 'Several repositories'], ['USAGE.md#extra-directories', 'Extra directories']],
+});
