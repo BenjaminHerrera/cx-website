@@ -33,7 +33,8 @@ command, option and handbook section exists. For that, `reference/` holds a copy
 the CX handbook, currently from CX 2.7.3. After a new CX release, copy the pages from
 `docs/` of CX again and run the check.
 
-Every change on `main` that passes the check goes online by itself.
+Every change on `main` that passes the check goes online by itself. If GitHub fails to
+upload it, open **Actions**, choose **Publish Website** and select **Run workflow**.
 
 ## How It Was Made
 
