@@ -1,0 +1,20 @@
+addCase({
+  slug: 'bad-connection', title: 'Survive a bad connection at night', area: 'Automation', minutes: 2,
+  situation: 'You queue two issues for my-app and go to bed. Your internet connection is unstable tonight. Your Discord bot is running.',
+  steps: [
+    {title: 'Start the queue', text: 'Hand both issues to CX and let an assistant decide ordinary questions. Then switch off the light.', screen: 'terminal', bar: 'my-app · 11 pm',
+      lines: [['cmd', 'cx workflows supervise 52 53 --max-active 1 --decide --authorize'], ['out', '#52  Sort the invoices by date  ·  working'], ['out', '#53  Add a print view  ·  queued']]},
+    {title: 'The connection drops', text: 'At 1 am, Codex loses its connection during a review. CX does not give up the issue. It asks again after a few seconds, and then with longer pauses.', screen: 'terminal', bar: 'my-app · 1 am',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', '#52  Sort the invoices by date  ·  working'], ['dim', 'waits for the next try of this step, because it failed']]},
+    {title: 'You hear about it once', text: 'The connection stays away for longer than a quarter of an hour. Now you get one message. You do not have to do anything.', screen: 'discord', bar: '🔒-workflows · 1:20 am',
+      lines: [['bot', '#52 has failed 5 times at the same step: The Codex turn failed: stream disconnected before completion. CX keeps trying with longer pauses.']]},
+    {title: 'It goes on by itself', text: 'At 2 am, the connection is back. The review runs again, and its result counts. CX merges the pull request and starts the next issue.', screen: 'discord', bar: '🔒-workflows · 2:40 am',
+      lines: [['bot', '✅ Issue #52: Finished']]},
+    {title: 'Look at the result in the morning', text: 'Both issues are done. The queue shows what happened in between.', screen: 'terminal', bar: 'my-app · 7 am',
+      lines: [['cmd', 'cx workflows supervision-status'], ['out', '#52  Sort the invoices by date  ·  done'], ['out', '#53  Add a print view  ·  done']]},
+  ],
+  result: 'The bad connection cost some time, but no work. Nobody had to get up.',
+  commands: ['cx workflows supervise 52 53 --max-active 1 --decide --authorize', 'cx workflows supervision-status'],
+  tips: ['CX never repeats a worker that has already begun. It looks at the work first.', 'If CX does not get past a step at all, it tells you what to do.'],
+  links: [['WORKFLOWS-REFERENCE.md#repeated-steps', 'Repeated Steps'], ['WORKFLOWS.md#keep-a-queue-moving', 'Keep a Queue Moving']],
+});

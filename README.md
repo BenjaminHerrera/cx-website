@@ -30,7 +30,7 @@ node test.js
 
 It checks the format of the use cases, the links between the pages, and that every CX
 command, option and handbook section exists. For that, `reference/` holds a copy of
-the CX handbook, currently from CX 2.7.3. After a new CX release, copy the pages from
+the CX handbook, currently from CX 2.7.4. After a new CX release, copy the pages from
 `docs/` of CX again and run the check.
 
 Every change on `main` that passes the check goes online by itself. If GitHub fails to
