@@ -9,7 +9,7 @@ const CASES = [
   'send-a-log', 'monday-report', 'only-if-new', 'enough-left',
   'switch-the-model', 'issue-from-the-sofa', 'small-issue', 'plan-first',
   'merge-yourself', 'three-in-parallel', 'in-the-right-order', 'wait-for-the-server', 'question-in-between',
-  'sensitive-files', 'board-over-night', 'finish-the-drafts', 'repository-in-a-folder', 'your-own-rules', 'load-tests-apart',
+  'sensitive-files', 'board-over-night', 'finish-the-drafts', 'repository-in-a-folder', 'one-over-both', 'one-check-less', 'your-own-rules', 'load-tests-apart',
   'power-cut', 'limit-at-night', 'one-more-card', 'left-running',
   'fix-on-the-server', 'read-server-logs', 'gpu-for-an-hour', 'cluster-from-the-phone',
   'line-goes-dead', 'wait-for-ci', 'results-are-there', 'red-line-in-the-log',
