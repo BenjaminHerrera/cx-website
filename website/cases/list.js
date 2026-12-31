@@ -3,7 +3,7 @@ const AREAS = ["Everyday", "Tools", "Phone", "Issues", "Automation", "Servers", 
 const CASES = [
   'first-day', 'one-off-task', 'share-a-dataset', 'one-notes-file',
   'hide-the-secrets', 'private-and-work', 'bring-old-chats', 'second-opinion',
-  'three-things-at-once', 'tidy-up', 'from-a-stick', 'safe-upgrade',
+  'three-things-at-once', 'two-sessions-talk', 'tidy-up', 'from-a-stick', 'safe-upgrade',
   'python-that-stays', 'one-toolbox', 'fast-installs', 'github-inside',
   'answer-on-the-bus', 'set-up-the-bot', 'leave-the-desk', 'plot-to-the-phone',
   'send-a-log', 'monday-report', 'only-if-new', 'enough-left',

@@ -1,0 +1,20 @@
+addCase({
+  slug: 'two-sessions-talk', title: 'Let two sessions find the bug together', area: 'Everyday', minutes: 3,
+  situation: 'One session builds a small library called date-kit. Another one uses it in my-app and gets a wrong date. You do not want to carry messages between them.',
+  steps: [
+    {title: 'Ask for the call', text: 'Both sessions run on your computer and have a channel in Discord. Tell the session of my-app whom to call and what it is about.', screen: 'discord', bar: 'my-app',
+      lines: [['you', 'Call the session of date-kit and find out together why March 31 plus one month gives May 1.'], ['bot', 'I called date-kit and sent our input, the result and the expected date.']]},
+    {title: 'The other session wakes up', text: 'The bot wakes the conversation of date-kit by itself. Without the bot, you tell that session once to answer the call.', screen: 'discord', bar: 'date-kit',
+      lines: [['bot', 'my-app reports a wrong date. I can repeat it: my function counts past the end of a short month.']]},
+    {title: 'Look at the call', text: 'You can read everything that was said, from your computer and at any time.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx calls'], ['dim', 'Shows the calls of the last days with their codes, and the open sessions.'], ['cmd', 'cx calls read CODE']]},
+    {title: 'Decide what happens', text: 'A message from another session is never a permission. The session of date-kit asks you before it changes how the function works.', screen: 'discord', bar: 'date-kit',
+      lines: [['bot', 'Should one month after March 31 be April 30? That changes the result for everybody who uses date-kit.'], ['you', 'Yes. Add a test for it.']]},
+    {title: 'Get the answer back', text: 'The session of date-kit reports the fix over the call. The session of my-app tries it and hangs up.', screen: 'discord', bar: 'my-app',
+      lines: [['bot', 'With the new version, March 31 plus one month gives April 30. The call has ended.']]},
+  ],
+  result: 'The bug is fixed where it came from, and my-app has tried it. You made one decision and carried no messages.',
+  commands: ['cx calls', 'cx calls read CODE', 'cx calls off'],
+  tips: ['Each message is a turn of an assistant and uses your limits.', 'cx calls off forbids all calls. cx calls on allows them again.'],
+  links: [['SESSIONS.md#calls-between-sessions', 'Let Sessions Call Each Other']],
+});
