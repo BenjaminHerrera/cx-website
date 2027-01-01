@@ -2,8 +2,8 @@ addCase({
   slug: 'new-version-by-itself', title: 'The new version comes to you', area: 'Everyday', minutes: 5,
   situation: 'You keep two CX sessions open for days, and a queue works through your board. You do not want to close everything for each new version of CX.',
   steps: [
-    {title: 'Switch it on once', text: 'CX now looks for a new release once a day and installs it by itself. This is off until you choose it.', screen: 'terminal', bar: 'Your computer',
-      lines: [['cmd', 'cx update --auto on'], ['out', 'CX looks for a new release once a day and installs it by itself.']]},
+    {title: 'Switch it on once', text: 'CX now looks for a new release once an hour and installs it by itself. This is off until you choose it.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx update --auto on'], ['out', 'CX looks for a new release once an hour and installs it by itself.']]},
     {title: 'Keep working', text: 'A new release is out. CX checks its checksums, builds the image and replaces the program last. Your sessions notice nothing yet.', screen: 'terminal', bar: 'CLAUDE / personal · my-app',
       lines: [['me', 'Why does the invoice show the wrong total?'], ['ai', 'The discount is applied twice. I will fix it in totals.js and add a test.']]},
     {title: 'The session moves when it is idle', text: 'The answer is complete and nothing runs in the background. The same conversation goes on in the same terminal, with the new version.', screen: 'terminal', bar: 'CLAUDE / personal · my-app',
