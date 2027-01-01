@@ -15,6 +15,6 @@ addCase({
   ],
   result: 'Both sessions, the bot and the queue use the new version. You closed nothing, and no answer was interrupted.',
   commands: ['cx update --auto on', 'cx update --check', 'cx update'],
-  tips: ['If an update fails, your version stays in use and the bot tells you why.', 'New files in the home folder of the container are not kept, so CX waits for you if there are any.', 'With cx update --sessions off, open sessions stay as they are until you move them.'],
+  tips: ['On the phone, send /update to the bot. If an update fails, your version stays in use and the bot tells you why.', 'New files in the home folder of the container are not kept, so CX waits for you if there are any.', 'With cx update --sessions off, open sessions stay as they are until you move them.'],
   links: [['UPGRADING.md#update-with-one-command', 'Update With One Command']],
 });

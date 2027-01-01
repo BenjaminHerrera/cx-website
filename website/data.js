@@ -86,6 +86,7 @@ const FEATURES = [
   ['Phone','Files in both directions','“Send me the plot as PNG”','10 files in a reply, 10 MB each','DISCORD.md#files'],
   ['Phone','Timers','/timer when: 30m text: …','Intervals, times and weekdays','DISCORD.md#timers'],
   ['Phone','Running work and limits','/status','Also as one silent note in the channel','DISCORD.md#background-work-and-usage'],
+  ['Phone','Update CX','/update','Shows the newest version, and installs it after a tap','UPGRADING.md#update-from-discord'],
   ['Phone','Change the model','/model','For this conversation, with its effort level','DISCORD.md'],
   ['Phone','Start an issue','/workflow 42','One card shows its state','DISCORD.md'],
   ['Phone','Start with your computer','cx discord enable','Runs as a service of your user','DISCORD.md'],
