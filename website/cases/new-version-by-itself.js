@@ -1,0 +1,20 @@
+addCase({
+  slug: 'new-version-by-itself', title: 'The new version comes to you', area: 'Everyday', minutes: 5,
+  situation: 'You keep two CX sessions open for days, and a queue works through your board. You do not want to close everything for each new version of CX.',
+  steps: [
+    {title: 'Switch it on once', text: 'CX now looks for a new release once a day and installs it by itself. This is off until you choose it.', screen: 'terminal', bar: 'Your computer',
+      lines: [['cmd', 'cx update --auto on'], ['out', 'CX looks for a new release once a day and installs it by itself.']]},
+    {title: 'Keep working', text: 'A new release is out. CX checks its checksums, builds the image and replaces the program last. Your sessions notice nothing yet.', screen: 'terminal', bar: 'CLAUDE / personal · my-app',
+      lines: [['me', 'Why does the invoice show the wrong total?'], ['ai', 'The discount is applied twice. I will fix it in totals.js and add a test.']]},
+    {title: 'The session moves when it is idle', text: 'The answer is complete and nothing runs in the background. The same conversation goes on in the same terminal, with the new version.', screen: 'terminal', bar: 'CLAUDE / personal · my-app',
+      lines: [['ai', 'Fixed. All 24 tests pass.'], ['dim', 'This session now runs with the new version.']]},
+    {title: 'Hear about it on the phone', text: 'The bot has started again between two answers. The second session runs a server, so CX leaves it alone and asks you.', screen: 'discord',
+      lines: [['bot', '🎉 CX was updated. Open sessions move to it as soon as they are idle.'], ['bot', '🔄 This session still waits because a command runs in the background: npm run dev. Move now | Later']]},
+    {title: 'Move the last one yourself', text: 'You no longer need the server. Press Ctrl-], let go, then u. The conversation goes on, and the server ends.', screen: 'terminal', bar: 'CODEX / work · shop',
+      lines: [['dim', 'Ctrl-] u'], ['dim', 'This session now runs with the new version.']]},
+  ],
+  result: 'Both sessions, the bot and the queue use the new version. You closed nothing, and no answer was interrupted.',
+  commands: ['cx update --auto on', 'cx update --check', 'cx update'],
+  tips: ['If an update fails, your version stays in use and the bot tells you why.', 'New files in the home folder of the container are not kept, so CX waits for you if there are any.', 'With cx update --sessions off, open sessions stay as they are until you move them.'],
+  links: [['UPGRADING.md#update-with-one-command', 'Update With One Command']],
+});

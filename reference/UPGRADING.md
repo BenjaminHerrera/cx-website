@@ -7,6 +7,48 @@
 An upgrade replaces the program on your computer and rebuilds the Docker image.
 Your projects, accounts, conversations and environments stay where they are.
 
+<a id="update-with-one-command"></a>
+
+## 🔄 Update With One Command
+
+```bash
+cx update             # install the newest release
+cx update --check     # only say whether there is one
+cx update --auto on   # look once a day, and install a new release by itself
+```
+
+CX takes the newest published release, never the development branch. It checks the checksums, builds the
+image and replaces the program last. If a step fails, your version stays in use and the message says
+why. This needs an installed CX: a [portable copy](INSTALL.md#portable-edition) and a Git checkout
+say what to do instead.
+
+**What is open moves by itself** as soon as it is idle:
+
+| What | How it gets the new version |
+|---|---|
+| A session in a terminal | Its container ends, and the same conversation goes on in the same terminal, with your options, folders and the files in `/tmp`. Links and empty folders in `/tmp` are not kept, and its files are then only readable for you. With SSH, the connection and the remote shell stay |
+| The Discord bot | Starts again between two answers |
+| A [queue](WORKFLOWS.md#keep-a-queue-moving) | Each issue ends its step first |
+| A single workflow | Keeps the version that it started with |
+
+**A session never moves while it would lose something:** an answer in progress, an open question, text that you
+have typed and not sent, a command or an assistant in the background, a planned wake-up, a workflow in this container, remote work, or
+new files in the home folder of the container, such as a `git config --global` or a login that you made inside the session.
+It waits, and after ten minutes says why. Commands that only wait, `cx-call wait` and `cx-watch`, do not hold it up. They end, and
+the assistant gets one message to start them again.
+
+To move such a session at once, press **Ctrl-]**, let go, then **u**. In Discord, its channel offers **Move now**
+after half an hour. An answer is always finished first, but commands in the background end.
+
+| Setting | Effect |
+|---|---|
+| `cx update --auto on` or `off` | Automatic updates. They are off until you switch them on, because new code then runs without a question. The Discord bot tells you about each one. After three days of failed tries, it waits for you |
+| `cx update --sessions off` | Open sessions stay on their version until you press Ctrl-] u or open them again. `on` is the default |
+| `CX_RENEW=0` | The same for one session, when you start it |
+
+Sessions that were opened with 2.9.1 or earlier do not know this yet. Close them once and open them again.
+
+<a id="upgrade-to-v291"></a>
 <a id="upgrade-to-v290"></a>
 <a id="upgrade-to-v280"></a>
 <a id="upgrade-to-v274"></a>
@@ -26,9 +68,9 @@ Your projects, accounts, conversations and environments stay where they are.
 <a id="upgrade-to-v230"></a>
 <a id="update-from-an-earlier-cx-checkout"></a>
 
-## 🚀 Upgrade to 2.9.1
+## 🚀 Upgrade to 2.10.0
 
-1. Exit every running CX session.
+1. Exit every running CX session. This is the last time: later versions [reach open sessions by themselves](#update-with-one-command).
 2. [Back up your data](#keep-the-right-data) if you have not done so recently.
 3. Update and install. From a Git checkout:
 
@@ -38,27 +80,29 @@ Your projects, accounts, conversations and environments stay where they are.
    ./install.sh
    ```
 
-   From a release, extract `cx-2.9.1-install.tar.gz` and run `./install.sh`
+   From a release, extract `cx-2.10.0-install.tar.gz` and run `./install.sh`
    inside it. If you installed with `--prefix`, use the same prefix again.
-4. Check the result and start a new session:
+4. Restart the Discord bot, also for the last time: `cx discord stop`, then `cx discord start`. If you
+   started it with `cx discord enable`, run that command again instead.
+5. Check the result and start a new session:
 
    ```bash
-   cx --version     # cx 2.9.1
+   cx --version     # cx 2.10.0
    cx --doctor
+   cx update --auto on   # if CX should update itself from now on
    ```
 
 **What to know about this release:**
 
 - **The image has to be rebuilt.** `./install.sh` does this. If you use
   `./install.sh --no-build`, run `cx --build` afterwards.
-- **Restart the Discord bot.** Run `cx discord stop`, then `cx discord start`. If you
-  started it with `cx discord enable`, run that command again instead.
-- **Queues of 2.8.0 and 2.9.0 move by themselves** as soon as the image is built. The steps in progress end first, so
+- **After an installation from a Git checkout, `cx update` works as well.** It installs the newest release in the same place.
+- **Queues of 2.8.0 and later move by themselves** as soon as the image is built. The steps in progress end first, so
   this can take up to an hour. `update = false` in the [policy](WORKFLOWS-REFERENCE.md#supervision) turns it off.
 - **Single workflows keep the version that they started with.** Let running ones
   finish before you upgrade, or [start them again](WORKFLOWS.md#start-over-after-an-upgrade).
-- **A queue that stands still after an answer goes on** as soon as it runs with this version. You no longer
-  have to recover the issue yourself.
+- **The Sessions menu looks emptier.** Nothing was deleted. Ended workflows are under Status *All*, and the conversations in
+  which an assistant decided something appear with **F2**.
 
 **If you come from 2.8.0,** these changes are new for you too:
 

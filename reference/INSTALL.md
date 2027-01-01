@@ -71,8 +71,8 @@ Download the archive and `SHA256SUMS`, then:
 
 ```bash
 sha256sum --ignore-missing -c SHA256SUMS
-tar -xzf cx-2.9.1-install.tar.gz
-cd cx-2.9.1-install
+tar -xzf cx-2.10.0-install.tar.gz
+cd cx-2.10.0-install
 ./install.sh
 ```
 
@@ -114,8 +114,8 @@ symlinked directory, but must themselves be real directories that you own.
 ## 🎒 Use the Portable Edition
 
 ```bash
-tar -xzf cx-2.9.1-portable.tar.gz
-cd cx-2.9.1-portable
+tar -xzf cx-2.10.0-portable.tar.gz
+cd cx-2.10.0-portable
 ./cx --build
 ./cx accounts add --agent codex --account personal --auth subscription
 ./cx --agent codex --account personal --login
@@ -187,7 +187,7 @@ cx --doctor
 
 ## 🔄 Upgrade or Roll Back
 
-Run the new version's `./install.sh` with your original options. Your settings,
+`cx update` installs the newest release. To install another version, run its `./install.sh` with your original options. Your settings,
 accounts, conversations and environments are kept.
 [Upgrade and Back Up](UPGRADING.md) covers backups, portable bundles, rolling
 back and older versions.
